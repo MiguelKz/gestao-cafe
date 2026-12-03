@@ -2,8 +2,11 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
+import { rotasAnexos } from './modules/anexos';
 import { rotasAuth } from './modules/auth';
 import { rotasEquipe } from './modules/equipe';
+import { rotasIndicadores } from './modules/indicadores';
+import { rotasLancamentos } from './modules/lancamentos';
 import { rotasPropriedades } from './modules/propriedades';
 import { rotasSafras } from './modules/safras';
 import { protegerCsrf } from './shared/auth';
@@ -22,7 +25,7 @@ export function criarApp({ enviar, limiteAuth = 30 }: { enviar: Enviar; limiteAu
   app.use(rateLimit({ windowMs: 60_000, limit: 600, standardHeaders: 'draft-8', legacyHeaders: false }));
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
-  app.use('/api', protegerCsrf, rotasAuth(enviar, limiteAuth), rotasEquipe(enviar), rotasPropriedades(), rotasSafras());
+  app.use('/api', protegerCsrf, rotasAuth(enviar, limiteAuth), rotasEquipe(enviar), rotasPropriedades(), rotasSafras(), rotasLancamentos(), rotasAnexos(), rotasIndicadores());
   app.use(() => {
     throw naoEncontrado();
   });

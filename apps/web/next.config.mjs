@@ -6,6 +6,7 @@ const api = process.env.API_URL ?? 'http://127.0.0.1:4100';
 export default {
   // Não gerar arquivos de instruções para agentes de IA no repositório.
   agentRules: false,
+  experimental: { agentUpgrade: false },
   transpilePackages: ['@cafe/shared'],
   turbopack: { root: fileURLToPath(new URL('../..', import.meta.url)) },
   // A API fica na mesma origem do site, então os cookies não atravessam domínios.

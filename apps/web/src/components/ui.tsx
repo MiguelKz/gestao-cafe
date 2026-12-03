@@ -75,7 +75,7 @@ export function Vazio({ children }: { children: ReactNode }) {
 
 export function Tabela({ colunas, children }: { colunas: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="border-b border-linha text-gray-600">

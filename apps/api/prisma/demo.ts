@@ -34,6 +34,7 @@ const propriedade = await db.propriedade.create({
     areaTotal: '52',
     areaCafe: '30',
     pesInformados: 120000,
+    amortizacaoAnos: 4,
     caracteristicas: 'Dados inventados para demonstração.',
     demonstracao: true,
     membros: {
@@ -94,6 +95,88 @@ for (const [i, s] of safras.entries()) {
             estimativaSacas: estimativas[i],
           })),
       },
+    },
+  });
+}
+
+// Custos, colheitas e vendas inventados. Os preços NÃO são cotações.
+const gastos = [
+  { categoria: 'FERTILIZANTES', descricao: 'Adubação', valor: 68000, mes: '10' },
+  { categoria: 'FUNGICIDAS', descricao: 'Controle de ferrugem', valor: 21000, mes: '12' },
+  { categoria: 'COMBUSTIVEIS', descricao: 'Diesel', valor: 17000, mes: '11' },
+  { categoria: 'MAO_DE_OBRA', descricao: 'Equipe da fazenda', valor: 46000, mes: '01' },
+  { categoria: 'COLHEITA', descricao: 'Colheita terceirizada', valor: 39000, mes: '06' },
+  { categoria: 'ENERGIA', descricao: 'Energia elétrica', valor: 7000, mes: '03' },
+  { categoria: 'DEPRECIACAO', descricao: 'Depreciação de máquinas', valor: 14000, mes: '08' },
+];
+const criadas = await db.safra.findMany({
+  where: { propriedadeId: propriedade.id },
+  include: { talhoes: true },
+  orderBy: { inicio: 'asc' },
+});
+for (const [i, safra] of criadas.entries()) {
+  const ano = safra.inicio.getUTCFullYear();
+  const colhida = safra.status === 'ENCERRADA';
+  const quando = (mes: string) => new Date(`${Number(mes) >= 9 ? ano : ano + 1}-${mes}-10`);
+  const fator = 1 + i * 0.07;
+  const lancamento = (g: (typeof gastos)[number], tipo: 'REALIZADO' | 'PREVISTO') => ({
+    propriedadeId: propriedade.id,
+    safraId: safra.id,
+    categoria: g.categoria,
+    descricao: g.descricao,
+    natureza: g.categoria === 'DEPRECIACAO' ? 'DEPRECIACAO' : 'DESEMBOLSO',
+    tipo,
+    apropriacao: 'DIRETO',
+    comportamento: 'VARIAVEL',
+    criterio: 'AREA',
+    valor: Math.round(g.valor * fator),
+    data: quando(g.mes),
+  });
+  // Na safra aberta, só o que já teria acontecido até dezembro; o restante fica no orçamento.
+  const realizados = gastos.filter((g) => colhida || Number(g.mes) >= 9);
+  for (const g of realizados) {
+    const pago = g.categoria !== 'DEPRECIACAO' && (colhida || g.mes === '10');
+    await db.despesa.create({
+      data: {
+        ...lancamento(g, 'REALIZADO'),
+        vencimento: g.categoria === 'DEPRECIACAO' ? null : quando(g.mes),
+        pagamento: pago ? quando(g.mes) : null,
+      },
+    });
+  }
+  for (const g of gastos) await db.despesa.create({ data: lancamento(g, 'PREVISTO') });
+  const formacao = safra.talhoes.find((t) => t.situacao === 'FORMACAO');
+  if (formacao) {
+    await db.despesa.create({
+      data: {
+        ...lancamento({ categoria: 'CORRECAO_SOLO', descricao: 'Formação da lavoura nova', valor: 24000, mes: '10' }, 'REALIZADO'),
+        talhaoId: formacao.talhaoId,
+        pagamento: quando('10'),
+      },
+    });
+  }
+  if (!colhida) continue;
+
+  let total = 0;
+  for (const t of safra.talhoes.filter((t) => t.situacao === 'PRODUCAO')) {
+    const sacas = Math.round(Number(t.estimativaSacas) * (i === 0 ? 1.03 : 0.96));
+    total += sacas;
+    await db.colheita.create({
+      data: { safraId: safra.id, talhaoId: t.talhaoId, data: quando('07'), quantidade: sacas, unidade: 'SACA_BENEFICIADA', sacas },
+    });
+  }
+  await db.safra.update({ where: { id: safra.id }, data: { colheitaConcluidaEm: quando('08') } });
+  // Na primeira safra tudo foi vendido; na segunda ainda há café em estoque.
+  await db.venda.create({
+    data: {
+      propriedadeId: propriedade.id,
+      safraId: safra.id,
+      data: quando('08'),
+      comprador: 'Cooperativa Fictícia',
+      sacas: i === 0 ? total : Math.round(total * 0.6),
+      precoSaca: i === 0 ? 900 : 1100,
+      forma: 'A_VISTA',
+      recebidoEm: quando('08'),
     },
   });
 }

@@ -1,11 +1,12 @@
-import { reabrirSafraSchema, resumirSafra, safraSchema, safraTalhaoSchema, type Acao } from '@cafe/shared';
+import { reabrirSafraSchema, resumirSafra, safraSchema, safraTalhaoSchema } from '@cafe/shared';
 import { Router } from 'express';
 import type { SafraTalhao } from '../generated/prisma/client';
 import { exigirAcesso } from '../shared/acesso';
 import { auditar } from '../shared/auditoria';
 import { exigirLogin } from '../shared/auth';
-import { db, type Transacao } from '../shared/db';
+import { db } from '../shared/db';
 import { ErroApp, naoEncontrado } from '../shared/erros';
+import { safraComAcesso, travarSafra, travarSafraAberta } from '../shared/safra';
 
 const resumo = (talhoes: SafraTalhao[]) =>
   resumirSafra(
@@ -26,30 +27,6 @@ function lerSafra(corpo: unknown) {
     inicioColheita: d.inicioColheita ? new Date(d.inicioColheita) : null,
     fimColheita: d.fimColheita ? new Date(d.fimColheita) : null,
   };
-}
-
-/**
- * Trava a linha da safra até o fim da transação, para que um encerramento simultâneo
- * não deixe passar uma alteração em safra encerrada.
- */
-async function travarSafra(tx: Transacao, safraId: string) {
-  await tx.$queryRaw`SELECT id FROM "Safra" WHERE id = ${safraId} FOR UPDATE`;
-  return tx.safra.findUniqueOrThrow({ where: { id: safraId } });
-}
-
-async function travarSafraAberta(tx: Transacao, safraId: string) {
-  const safra = await travarSafra(tx, safraId);
-  if (safra.status === 'ENCERRADA') {
-    throw new ErroApp(409, 'Safra encerrada. O proprietário precisa reabri-la antes de alterar.');
-  }
-  return safra;
-}
-
-async function safraComAcesso(usuarioId: string, safraId: string, acao: Acao) {
-  const safra = await db.safra.findUnique({ where: { id: safraId } });
-  if (!safra) throw naoEncontrado();
-  const membro = await exigirAcesso(usuarioId, safra.propriedadeId, acao);
-  return { safra, membro };
 }
 
 export function rotasSafras() {
@@ -85,7 +62,11 @@ export function rotasSafras() {
       include: { talhao: { select: { nome: true, codigo: true } } },
       orderBy: { talhao: { codigo: 'asc' } },
     });
-    res.json({ ...safra, talhoes, resumo: resumo(talhoes), perfil: membro.perfil, permissoes: membro.permissoes });
+    const colhido = await db.colheita.aggregate({ where: { safraId: safra.id, canceladaEm: null }, _sum: { sacas: true } });
+    res.json({
+      ...safra, talhoes, resumo: resumo(talhoes), sacasColhidas: colhido._sum.sacas, perfil: membro.perfil,
+      permissoes: membro.permissoes,
+    });
   });
 
   rotas.put('/safras/:id', exigirLogin, async (req, res) => {
@@ -167,6 +148,13 @@ export function rotasSafras() {
         where: { safraId_talhaoId: { safraId: safra.id, talhaoId: String(req.params.talhaoId) } },
       });
       if (!antes) throw naoEncontrado();
+      const filtro = { safraId: safra.id, canceladaEm: null };
+      const comMovimento =
+        (await tx.colheita.count({ where: { ...filtro, talhaoId: antes.talhaoId } })) +
+        (await tx.despesa.count({
+          where: { ...filtro, OR: [{ talhaoId: antes.talhaoId }, { rateio: { some: { talhaoId: antes.talhaoId } } }] },
+        }));
+      if (comMovimento) throw new ErroApp(409, 'Este talhão tem colheita ou despesa nesta safra e não pode ser retirado.');
       await tx.safraTalhao.delete({ where: { id: antes.id } });
       await auditar(tx, {
         propriedadeId: safra.propriedadeId, usuarioId: req.usuarioId, entidade: 'safraTalhao', registroId: antes.id,

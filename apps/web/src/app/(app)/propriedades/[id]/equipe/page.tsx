@@ -1,5 +1,5 @@
 'use client';
-import { formatarData } from '@cafe/shared';
+import { formatarData, PERMISSOES_EXTRAS } from '@cafe/shared';
 import { useState } from 'react';
 import { Formulario } from '@/components/Formulario';
 import { usePropriedade } from '@/components/propriedade';
@@ -8,6 +8,11 @@ import { api } from '@/lib/api';
 import { NOMES } from '@/lib/tipos';
 import { useDados } from '@/lib/useDados';
 
+const LIBERACOES = {
+  EDITAR_LAVOURA: 'Editar talhões, safras e produção',
+  VER_FINANCEIRO: 'Ver o financeiro',
+  EDITAR_FINANCEIRO: 'Lançar e editar o financeiro',
+} as const;
 type Perfil = keyof typeof NOMES.perfil;
 interface Equipe {
   membros: { id: string; perfil: Perfil; permissoes: string[]; usuario: { nome: string; email: string } }[];
@@ -35,21 +40,28 @@ export default function PaginaEquipe() {
     <>
       {mensagem && <Aviso tom={mensagem.tom}>{mensagem.texto}</Aviso>}
       <Cartao titulo="Equipe com acesso">
-        <Tabela colunas={['Nome', 'Perfil', 'Pode editar a lavoura', '']}>
+        <Tabela colunas={['Nome', 'Perfil', 'Liberações', '']}>
           {dados.membros.map((m) => (
             <tr key={m.id}>
               <td>{m.usuario.nome}<span className="block text-xs text-gray-500">{m.usuario.email}</span></td>
               <td>{NOMES.perfil[m.perfil]}</td>
               <td>
                 {m.perfil === 'GERENTE' ? (
-                  <input
-                    type="checkbox"
-                    className="size-5"
-                    aria-label={`Permitir que ${m.usuario.nome} edite a lavoura`}
-                    checked={m.permissoes.includes('EDITAR_LAVOURA')}
-                    onChange={(e) => executar(() => api(`${base}/membros/${m.id}`, 'PUT', { perfil: 'GERENTE', permissoes: e.target.checked ? ['EDITAR_LAVOURA'] : [] }))}
-                  />
-                ) : m.perfil === 'PROPRIETARIO' ? 'Sim' : 'Não'}
+                  PERMISSOES_EXTRAS.map((p) => (
+                    <label key={p} className="flex items-center gap-2 py-1">
+                      <input
+                        type="checkbox"
+                        className="size-5"
+                        checked={m.permissoes.includes(p)}
+                        onChange={(e) => executar(() => api(`${base}/membros/${m.id}`, 'PUT', {
+                          perfil: 'GERENTE',
+                          permissoes: e.target.checked ? [...m.permissoes, p] : m.permissoes.filter((x) => x !== p),
+                        }))}
+                      />
+                      {LIBERACOES[p]}
+                    </label>
+                  ))
+                ) : m.perfil === 'PROPRIETARIO' ? 'Acesso completo' : '—'}
               </td>
               <td>
                 {m.perfil !== 'PROPRIETARIO' && (
@@ -71,11 +83,11 @@ export default function PaginaEquipe() {
             campos={[
               { nome: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true },
               { nome: 'perfil', rotulo: 'Perfil', tipo: 'selecao', obrigatorio: true, opcoes: [['OPERADOR', NOMES.perfil.OPERADOR], ['GERENTE', NOMES.perfil.GERENTE]] },
-              { nome: 'editar', rotulo: 'Gerente pode editar talhões e safras', tipo: 'marcar' },
+              ...PERMISSOES_EXTRAS.map((p) => ({ nome: p, rotulo: `Gerente: ${LIBERACOES[p].toLowerCase()}`, tipo: 'marcar' as const })),
             ]}
-            enviar={async ({ email, perfil, editar }) => {
+            enviar={async ({ email, perfil, ...marcadas }) => {
               const resposta = await api<{ enviado: boolean }>(`${base}/convites`, 'POST', {
-                email, perfil, permissoes: perfil === 'GERENTE' && editar ? ['EDITAR_LAVOURA'] : [],
+                email, perfil, permissoes: perfil === 'GERENTE' ? PERMISSOES_EXTRAS.filter((p) => marcadas[p]) : [],
               });
               setMensagem(resposta.enviado
                 ? { tom: 'ok', texto: 'Convite enviado por e-mail.' }

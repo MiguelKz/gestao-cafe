@@ -15,7 +15,7 @@ export async function exigirAcesso(usuarioId: string, propriedadeId: string, aca
   if (!pode(membro.perfil, membro.permissoes, acao)) {
     throw new ErroApp(403, 'Seu perfil não permite essa ação.');
   }
-  if (membro.propriedade.arquivadaEm && (acao === 'editar_lavoura' || acao === 'encerrar_safra')) {
+  if (membro.propriedade.arquivadaEm && ['editar_lavoura', 'encerrar_safra', 'editar_financeiro'].includes(acao)) {
     throw new ErroApp(409, 'A propriedade está arquivada. Restaure-a para fazer alterações.');
   }
   return membro;

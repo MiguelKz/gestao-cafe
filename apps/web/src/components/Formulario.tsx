@@ -1,6 +1,6 @@
 'use client';
 import { numeroBrParaApi } from '@cafe/shared';
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { ErroApi } from '@/lib/api';
 import { Aviso, Botao } from './ui';
 
@@ -43,6 +43,7 @@ export function Formulario({
   rotulo = 'Salvar',
   cancelar,
   limpar = false,
+  extra,
 }: {
   campos: Campo[];
   inicial?: Valores;
@@ -50,6 +51,8 @@ export function Formulario({
   rotulo?: string;
   cancelar?: () => void;
   limpar?: boolean;
+  /** Conteúdo adicional que depende do que já foi preenchido. */
+  extra?: (valores: Record<string, string>) => ReactNode;
 }) {
   const id = useId();
   const montar = () => Object.fromEntries(campos.map((c) => [c.nome, paraTela(c, inicial[c.nome])]));
@@ -129,6 +132,7 @@ export function Formulario({
           );
         })}
       </div>
+      {extra?.(valores)}
       {geral && <Aviso>{geral}</Aviso>}
       <div className="flex flex-wrap gap-2">
         <Botao type="submit" disabled={enviando}>{enviando ? 'Enviando…' : rotulo}</Botao>

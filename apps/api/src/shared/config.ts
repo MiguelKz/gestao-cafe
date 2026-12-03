@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import './carregar-env';
 
 function obrigatoria(nome: string): string {
@@ -16,5 +17,6 @@ export const config = {
   webUrl: (process.env.WEB_URL ?? 'http://localhost:3100').replace(/\/$/, ''),
   smtpUrl: process.env.SMTP_URL ?? 'smtp://127.0.0.1:1035',
   remetente: process.env.EMAIL_REMETENTE ?? 'nao-responda@gestao-cafe.test',
+  pastaAnexos: process.env.UPLOAD_DIR ?? fileURLToPath(new URL('../../../../uploads', import.meta.url)),
   producao: process.env.NODE_ENV === 'production',
 };

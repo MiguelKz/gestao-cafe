@@ -3,9 +3,9 @@ import type { Transacao } from './db';
 interface Registro {
   propriedadeId: string;
   usuarioId: string;
-  entidade: 'propriedade' | 'talhao' | 'safra' | 'safraTalhao' | 'membro' | 'convite';
+  entidade: 'propriedade' | 'talhao' | 'safra' | 'safraTalhao' | 'membro' | 'convite' | 'despesa' | 'colheita' | 'venda' | 'anexo';
   registroId: string;
-  acao: 'criar' | 'editar' | 'arquivar' | 'restaurar' | 'excluir' | 'encerrar' | 'reabrir' | 'aceitar' | 'cancelar';
+  acao: 'criar' | 'editar' | 'arquivar' | 'restaurar' | 'excluir' | 'encerrar' | 'reabrir' | 'aceitar' | 'cancelar' | 'pagar' | 'receber';
   antes?: object | null;
   depois?: object | null;
   motivo?: string;

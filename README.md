@@ -5,8 +5,14 @@ Sistema de gestão para produtores de café arábica.
 - [Especificação](docs/especificacao.md)
 - [Plano e decisões da Fase 1](docs/plano-fase-1.md)
 
-**Situação:** Fase 1 (base) implementada — contas, permissões, propriedades, talhões, safras e histórico de alterações.
-Custos, vendas, painel, funcionários, máquinas, atividades, mapa, cotações e relatórios são das fases seguintes.
+**Situação:** Fases 1 e 2 implementadas.
+
+- Fase 1: contas, permissões, propriedades, talhões, safras e histórico de alterações.
+- Fase 2: despesas com anexos e rateio, colheitas, vendas, caixa e o painel de custo por saca.
+
+Funcionários, máquinas, atividades, mapa, cotações, simuladores, relatórios e notificações são das fases seguintes.
+
+- [Regras de cálculo da Fase 2](docs/fase-2.md)
 
 ## Requisitos
 
@@ -58,6 +64,7 @@ Os testes de integração usam o banco `cafe_teste`, apagado a cada execução.
 | `SMTP_URL`, `EMAIL_REMETENTE` | Envio de e-mail |
 | `POSTGRES_PASSWORD` | Senha do banco no Docker Compose |
 | `DEMO_SENHA` | Senha das contas de demonstração |
+| `UPLOAD_DIR` | Pasta dos anexos (padrão `uploads/`; inclua no backup) |
 
 ## Segurança
 
@@ -67,7 +74,8 @@ Os testes de integração usam o banco `cafe_teste`, apagado a cada execução.
 
 ## Antes de ir para produção
 
-Ainda não há: configuração de implantação, HTTPS, backup automático com restauração testada,
+Os anexos ficam em disco; com mais de um servidor, troque `apps/api/src/shared/arquivos.ts` por um armazenamento
+compatível com S3. Ainda não há antivírus nos anexos, configuração de implantação, HTTPS, backup automático com restauração testada,
 confirmação de e-mail no cadastro, exportação e exclusão de dados (LGPD) nem testes de ponta a ponta.
 Em produção, use `NODE_ENV=production` (cookies somente em HTTPS).
 

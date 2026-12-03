@@ -7,10 +7,14 @@ export class ErroApi extends Error {
 let renovando: Promise<unknown> | null = null;
 
 function chamar(metodo: string, url: string, corpo?: unknown) {
+  const arquivo = corpo instanceof Blob;
   return fetch(`/api${url}`, {
     method: metodo,
-    headers: { 'content-type': 'application/json', 'x-requisicao': 'web' },
-    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+    headers: {
+      'content-type': arquivo ? corpo.type || 'application/octet-stream' : 'application/json',
+      'x-requisicao': 'web',
+    },
+    body: corpo === undefined ? undefined : arquivo ? corpo : JSON.stringify(corpo),
   });
 }
 

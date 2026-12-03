@@ -10,11 +10,11 @@ interface Item {
 }
 
 const ENTIDADES: Record<string, string> = {
-  propriedade: 'Propriedade', talhao: 'Talhão', safra: 'Safra', safraTalhao: 'Talhão da safra', membro: 'Membro', convite: 'Convite',
+  propriedade: 'Propriedade', talhao: 'Talhão', safra: 'Safra', safraTalhao: 'Talhão da safra', membro: 'Membro', convite: 'Convite', despesa: 'Despesa', colheita: 'Colheita', venda: 'Venda', anexo: 'Anexo',
 };
 const ACOES: Record<string, string> = {
   criar: 'criação', editar: 'edição', arquivar: 'arquivamento', restaurar: 'restauração', excluir: 'retirada',
-  encerrar: 'encerramento', reabrir: 'reabertura', aceitar: 'aceite', cancelar: 'cancelamento',
+  encerrar: 'encerramento', reabrir: 'reabertura', aceitar: 'aceite', cancelar: 'cancelamento', pagar: 'pagamento', receber: 'recebimento',
 };
 
 const mudancas = ({ antes, depois, acao }: Item) =>

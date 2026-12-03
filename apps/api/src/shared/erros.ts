@@ -24,7 +24,11 @@ export const tratarErros: ErrorRequestHandler = (erro, _req, res, _next) => {
     res.status(409).json({ erro: 'Já existe um registro com esse nome, código ou e-mail.' });
     return;
   }
-  if (erro?.type === 'entity.parse.failed' || erro?.type === 'entity.too.large') {
+  if (erro?.type === 'entity.too.large') {
+    res.status(413).json({ erro: 'O envio é grande demais. Arquivos podem ter até 10 MB.' });
+    return;
+  }
+  if (erro?.type === 'entity.parse.failed') {
     res.status(400).json({ erro: 'Requisição inválida.' });
     return;
   }

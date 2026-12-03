@@ -75,6 +75,10 @@ model Propriedade {
   observacoes      String?
   fuso             String      @default("America/Sao_Paulo")
   demonstracao     Boolean     @default(false)
+  amortizacaoAnos  Int?
+  despesas         Despesa[]
+  vendas           Venda[]
+  anexos           Anexo[]
   arquivadaEm      DateTime?
   criadaEm         DateTime    @default(now())
   membros          Membro[]
@@ -111,38 +115,45 @@ model Convite {
 }
 
 model Talhao {
-  id                 String       @id @default(uuid())
+  id                 String          @id @default(uuid())
   propriedadeId      String
-  propriedade        Propriedade  @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  propriedade        Propriedade     @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
   nome               String
   codigo             String
-  area               Decimal      @db.Decimal(13, 4)
+  area               Decimal         @db.Decimal(13, 4)
   variedade          String
   pes                Int?
-  espacamentoLinhas  Decimal?     @db.Decimal(13, 4)
-  espacamentoPlantas Decimal?     @db.Decimal(13, 4)
+  espacamentoLinhas  Decimal?        @db.Decimal(13, 4)
+  espacamentoPlantas Decimal?        @db.Decimal(13, 4)
   anoPlantio         Int?
   sistemaCultivo     String?
   irrigacao          String?
   observacoes        String?
   arquivadoEm        DateTime?
   safras             SafraTalhao[]
+  despesas           Despesa[]
+  rateios            RateioDespesa[]
+  colheitas          Colheita[]
 
   @@unique([propriedadeId, codigo])
 }
 
 model Safra {
-  id             String        @id @default(uuid())
-  propriedadeId  String
-  propriedade    Propriedade   @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
-  nome           String
-  inicio         DateTime      @db.Date
-  fim            DateTime      @db.Date
-  inicioColheita DateTime?     @db.Date
-  fimColheita    DateTime?     @db.Date
-  status         StatusSafra   @default(PLANEJADA)
-  observacoes    String?
-  talhoes        SafraTalhao[]
+  id                  String        @id @default(uuid())
+  propriedadeId       String
+  propriedade         Propriedade   @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  nome                String
+  inicio              DateTime      @db.Date
+  fim                 DateTime      @db.Date
+  inicioColheita      DateTime?     @db.Date
+  fimColheita         DateTime?     @db.Date
+  status              StatusSafra   @default(PLANEJADA)
+  colheitaConcluidaEm DateTime?
+  despesas            Despesa[]
+  colheitas           Colheita[]
+  vendas              Venda[]
+  observacoes         String?
+  talhoes             SafraTalhao[]
 
   @@unique([propriedadeId, nome])
 }
@@ -177,4 +188,104 @@ model Auditoria {
   criadaEm      DateTime    @default(now())
 
   @@index([propriedadeId, criadaEm])
+}
+
+model Despesa {
+  id             String          @id @default(uuid())
+  propriedadeId  String
+  propriedade    Propriedade     @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  safraId        String
+  safra          Safra           @relation(fields: [safraId], references: [id], onDelete: Cascade)
+  talhaoId       String?
+  talhao         Talhao?         @relation(fields: [talhaoId], references: [id], onDelete: Cascade)
+  descricao      String
+  categoria      String
+  natureza       String
+  tipo           String
+  apropriacao    String
+  comportamento  String
+  criterio       String
+  valor          Decimal         @db.Decimal(14, 2)
+  data           DateTime        @db.Date
+  vencimento     DateTime?       @db.Date
+  pagamento      DateTime?       @db.Date
+  quantidade     Decimal?        @db.Decimal(13, 4)
+  unidade        String?
+  fornecedor     String?
+  formaPagamento String?
+  observacoes    String?
+  canceladaEm    DateTime?
+  criadaEm       DateTime        @default(now())
+  rateio         RateioDespesa[]
+  anexos         Anexo[]
+
+  @@index([safraId])
+  @@index([propriedadeId])
+}
+
+model RateioDespesa {
+  despesaId  String
+  despesa    Despesa @relation(fields: [despesaId], references: [id], onDelete: Cascade)
+  talhaoId   String
+  talhao     Talhao  @relation(fields: [talhaoId], references: [id], onDelete: Cascade)
+  percentual Decimal @db.Decimal(7, 4)
+
+  @@id([despesaId, talhaoId])
+}
+
+model Colheita {
+  id          String    @id @default(uuid())
+  safraId     String
+  safra       Safra     @relation(fields: [safraId], references: [id], onDelete: Cascade)
+  talhaoId    String
+  talhao      Talhao    @relation(fields: [talhaoId], references: [id], onDelete: Cascade)
+  data        DateTime  @db.Date
+  quantidade  Decimal   @db.Decimal(13, 4)
+  unidade     String
+  rendimento  Decimal?  @db.Decimal(13, 4)
+  sacas       Decimal   @db.Decimal(13, 4)
+  observacoes String?
+  canceladaEm DateTime?
+  criadaEm    DateTime  @default(now())
+
+  @@index([safraId])
+}
+
+model Venda {
+  id                  String      @id @default(uuid())
+  propriedadeId       String
+  propriedade         Propriedade @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  safraId             String
+  safra               Safra       @relation(fields: [safraId], references: [id], onDelete: Cascade)
+  data                DateTime    @db.Date
+  comprador           String
+  sacas               Decimal     @db.Decimal(13, 4)
+  tipoCafe            String?
+  precoSaca           Decimal     @db.Decimal(14, 2)
+  descontos           Decimal     @default(0) @db.Decimal(14, 2)
+  impostos            Decimal     @default(0) @db.Decimal(14, 2)
+  forma               String
+  recebimentoPrevisto DateTime?   @db.Date
+  recebidoEm          DateTime?   @db.Date
+  observacoes         String?
+  canceladaEm         DateTime?
+  criadaEm            DateTime    @default(now())
+  anexos              Anexo[]
+
+  @@index([safraId])
+  @@index([propriedadeId])
+}
+
+model Anexo {
+  id            String      @id @default(uuid())
+  propriedadeId String
+  propriedade   Propriedade @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  despesaId     String?
+  despesa       Despesa?    @relation(fields: [despesaId], references: [id], onDelete: Cascade)
+  vendaId       String?
+  venda         Venda?      @relation(fields: [vendaId], references: [id], onDelete: Cascade)
+  nome          String
+  tipo          String
+  tamanho       Int
+  criadoEm      DateTime    @default(now())
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CATEGORIAS, CRITERIOS, FORMAS_VENDA, NATUREZAS, UNIDADES_COLHEITA } from './financeiro';
 import { PERMISSOES_EXTRAS } from './permissoes';
 
 export const UFS = [
@@ -53,6 +54,7 @@ export const propriedadeSchema = z
     caracteristicas: textoOpcional(),
     observacoes: textoOpcional(),
     fuso: z.enum(FUSOS).default('America/Sao_Paulo'),
+    amortizacaoAnos: inteiroOpcional.refine((v) => v === null || v <= 15, 'Use até 15 anos'),
   })
   .refine((p) => Number(p.areaCafe) <= Number(p.areaTotal), {
     path: ['areaCafe'],
@@ -103,3 +105,87 @@ const extras = z.array(z.enum(PERMISSOES_EXTRAS)).default([]);
 export const conviteSchema = z.object({ email, perfil: z.enum(['GERENTE', 'OPERADOR']), permissoes: extras });
 export const membroSchema = z.object({ perfil: z.enum(['GERENTE', 'OPERADOR']), permissoes: extras });
 export const aceitarConviteSchema = z.object({ token: texto(200) });
+
+const chaves = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
+const dinheiro = z
+  .union([z.string(), z.number()])
+  .transform(String)
+  .pipe(z.string().regex(/^\d{1,11}(\.\d{1,2})?$/, 'Informe um valor com até 2 casas'));
+const dinheiroPositivo = dinheiro.refine((v) => Number(v) > 0, 'Deve ser maior que zero');
+const dinheiroOuZero = dinheiro.nullish().transform((v) => v ?? '0');
+const idOpcional = z.string().max(60).nullish().transform((v) => v || null);
+
+export const despesaSchema = z
+  .object({
+    descricao: texto(160),
+    categoria: z.enum(chaves(CATEGORIAS), 'Escolha a categoria'),
+    natureza: z.enum(chaves(NATUREZAS)).nullish(),
+    tipo: z.enum(['PREVISTO', 'REALIZADO']).default('REALIZADO'),
+    apropriacao: z.enum(['DIRETO', 'INDIRETO']).default('DIRETO'),
+    comportamento: z.enum(['FIXO', 'VARIAVEL']).default('VARIAVEL'),
+    valor: dinheiroPositivo,
+    data,
+    vencimento: dataOpcional,
+    pagamento: dataOpcional,
+    talhaoId: idOpcional,
+    criterio: z.enum(chaves(CRITERIOS)).default('AREA'),
+    rateio: z.array(z.object({ talhaoId: z.string().max(60), percentual: decimalPositivo })).max(500).default([]),
+    quantidade: decimalOpcional,
+    unidade: textoOpcional(30),
+    fornecedor: textoOpcional(120),
+    formaPagamento: textoOpcional(60),
+    observacoes: textoOpcional(),
+  })
+  .transform((d) => ({
+    ...d,
+    // Depreciação e remuneração do capital definem sozinhas a natureza do custo.
+    natureza:
+      d.categoria === 'DEPRECIACAO' || d.categoria === 'REMUNERACAO_CAPITAL_TERRA'
+        ? d.categoria
+        : (d.natureza ?? 'DESEMBOLSO'),
+    criterio: d.talhaoId ? ('AREA' as const) : d.criterio,
+    rateio: !d.talhaoId && d.criterio === 'MANUAL' ? d.rateio : [],
+  }))
+  .superRefine((d, ctx) => {
+    if (d.criterio !== 'MANUAL') return;
+    const total = d.rateio.reduce((s, r) => s + Math.round(Number(r.percentual) * 10_000), 0);
+    const repetido = new Set(d.rateio.map((r) => r.talhaoId)).size !== d.rateio.length;
+    if (total !== 1_000_000 || repetido) {
+      ctx.addIssue({ code: 'custom', path: ['rateio'], message: 'Os percentuais precisam somar 100%' });
+    }
+  });
+
+export const colheitaSchema = z
+  .object({
+    talhaoId: z.string('Escolha o talhão').min(1, 'Escolha o talhão').max(60),
+    data,
+    quantidade: decimalPositivo,
+    unidade: z.enum(chaves(UNIDADES_COLHEITA)),
+    rendimento: decimalOpcional,
+    observacoes: textoOpcional(),
+  })
+  .refine((c) => c.unidade === 'SACA_BENEFICIADA' || Number(c.rendimento) > 0, {
+    path: ['rendimento'],
+    message: 'Informe o rendimento para converter em sacas',
+  });
+
+export const vendaSchema = z
+  .object({
+    data,
+    comprador: texto(120),
+    sacas: decimalPositivo,
+    tipoCafe: textoOpcional(80),
+    precoSaca: dinheiroPositivo,
+    descontos: dinheiroOuZero,
+    impostos: dinheiroOuZero,
+    forma: z.enum(chaves(FORMAS_VENDA)).default('A_VISTA'),
+    recebimentoPrevisto: dataOpcional,
+    recebidoEm: dataOpcional,
+    observacoes: textoOpcional(),
+  })
+  .refine((v) => Number(v.descontos) + Number(v.impostos) <= Number(v.sacas) * Number(v.precoSaca), {
+    path: ['descontos'],
+    message: 'Descontos e impostos não podem passar do valor da venda',
+  });
+
+export const baixaSchema = z.object({ data });
