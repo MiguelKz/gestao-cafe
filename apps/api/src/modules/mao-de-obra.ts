@@ -26,6 +26,7 @@ import {
   permitido,
   veValores,
 } from '../shared/operacao';
+import { umaVezSo } from '../shared/operacoes';
 import { safraComAcesso, travarSafraAberta } from '../shared/safra';
 
 const VALORES = ['valorUnitario', 'adicionais', 'total'];
@@ -198,6 +199,7 @@ export function rotasMaoDeObra() {
     if (membro.propriedade.arquivadaEm) throw new ErroApp(409, 'A propriedade está arquivada.');
     const dados = apontamentoSchema.parse(req.body);
     const criado = await db.$transaction(async (tx) => {
+      await umaVezSo(tx, req);
       await travarSafraAberta(tx, safra.id);
       if (!permitido(membro, 'editar_operacao')) {
         // Sem permissão de gestão, cada pessoa lança apenas as próprias horas.

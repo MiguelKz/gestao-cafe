@@ -10,7 +10,7 @@ interface Item {
 }
 
 const ENTIDADES: Record<string, string> = {
-  propriedade: 'Propriedade', talhao: 'Talhão', safra: 'Safra', safraTalhao: 'Talhão da safra', membro: 'Membro', convite: 'Convite', despesa: 'Despesa', colheita: 'Colheita', venda: 'Venda', anexo: 'Anexo', funcionario: 'Funcionário', remuneracao: 'Remuneração', atribuicao: 'Responsabilidade', apontamento: 'Horas', pagamento: 'Pagamento', maquina: 'Máquina', uso: 'Uso de máquina', atividade: 'Atividade',
+  propriedade: 'Propriedade', talhao: 'Talhão', safra: 'Safra', safraTalhao: 'Talhão da safra', membro: 'Membro', convite: 'Convite', despesa: 'Despesa', colheita: 'Colheita', venda: 'Venda', anexo: 'Anexo', funcionario: 'Funcionário', remuneracao: 'Remuneração', atribuicao: 'Responsabilidade', apontamento: 'Horas', pagamento: 'Pagamento', maquina: 'Máquina', uso: 'Uso de máquina', atividade: 'Atividade', areaMapa: 'Desenho no mapa',
 };
 const ACOES: Record<string, string> = {
   criar: 'criação', editar: 'edição', arquivar: 'arquivamento', restaurar: 'restauração', excluir: 'retirada',

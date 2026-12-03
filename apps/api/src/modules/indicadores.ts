@@ -74,7 +74,7 @@ function entradaDe(safra: SafraCompleta): EntradaSafra {
  * Calcula todas as safras da propriedade, em ordem. O custo de formação de cada uma
  * é dividido por `anos` e somado às safras seguintes.
  */
-async function calcularPropriedade(propriedadeId: string, anos: number, opcoes: Opcoes) {
+export async function calcularPropriedade(propriedadeId: string, anos: number, opcoes: Opcoes) {
   const safras = await db.safra.findMany({ where: { propriedadeId }, include: incluir, orderBy: { inicio: 'asc' } });
   const niveis = Object.keys(NIVEIS) as Nivel[];
   const formacoes: Record<Nivel, Prisma.Decimal>[] = [];

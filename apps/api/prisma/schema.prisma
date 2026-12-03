@@ -90,6 +90,7 @@ model Propriedade {
   funcionarios     Funcionario[]
   maquinas         Maquina[]
   atividades       Atividade[]
+  areas            AreaMapa[]
 }
 
 model Membro {
@@ -142,6 +143,7 @@ model Talhao {
   atividades         Atividade[]
   apontamentos       Apontamento[]
   usos               UsoMaquina[]
+  areaMapa           AreaMapa?
 
   @@unique([propriedadeId, codigo])
 }
@@ -413,6 +415,7 @@ model Atividade {
   apontamentos  Apontamento[]
   usos          UsoMaquina[]
   despesas      Despesa[]
+  fotos         Foto[]
 
   @@index([safraId])
   @@index([propriedadeId, data])
@@ -501,4 +504,42 @@ model UsoMaquina {
 
   @@index([safraId])
   @@index([maquinaId, inicioEm])
+}
+
+model AreaMapa {
+  id            String      @id @default(uuid())
+  propriedadeId String
+  propriedade   Propriedade @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  tipo          String
+  nome          String
+  talhaoId      String?     @unique
+  talhao        Talhao?     @relation(fields: [talhaoId], references: [id], onDelete: Cascade)
+  /// GeoJSON (WGS84). Área e comprimento são calculados pelo PostGIS.
+  geometria     Json
+  areaHa        Decimal?    @db.Decimal(13, 4)
+  comprimentoM  Decimal?    @db.Decimal(13, 2)
+  atualizadaEm  DateTime    @updatedAt
+
+  @@index([propriedadeId])
+}
+
+model Foto {
+  id          String    @id @default(uuid())
+  atividadeId String
+  atividade   Atividade @relation(fields: [atividadeId], references: [id], onDelete: Cascade)
+  usuarioId   String
+  tipo        String
+  tamanho     Int
+  criadaEm    DateTime  @default(now())
+
+  @@index([atividadeId])
+}
+
+/// Envios do aplicativo de campo já aplicados, para não repetir ao tentar de novo.
+model OperacaoSincronizada {
+  usuarioId String
+  id        String
+  criadaEm  DateTime @default(now())
+
+  @@id([usuarioId, id])
 }

@@ -19,6 +19,6 @@ export interface Atividade {
   prioridade: 'BAIXA' | 'MEDIA' | 'ALTA'; status: StatusAtividade; motivo: string | null; responsavelId: string | null;
   responsavel: { nome: string } | null; maquinaId: string | null; maquina: { nome: string } | null; custoPrevisto?: string | null;
   custoRealizado?: string | null; observacoes: string | null; conclusao: string | null; concluidaEm: string | null;
-  hectares: string | null; horas: string; atrasada: boolean; avisos: string[];
+  hectares: string | null; horas: string; atrasada: boolean; avisos: string[]; fotos: { id: string }[];
   produtos: { nome: string; quantidade: string | null; unidade: string | null; dose: string | null; carenciaDias: number | null; reentradaHoras: number | null }[];
 }

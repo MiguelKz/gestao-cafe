@@ -1,5 +1,6 @@
 'use client';
 import { formatarNumero } from '@cafe/shared';
+import Link from 'next/link';
 import { useState } from 'react';
 import { camposHorario, type Opcoes } from '@/components/campos-operacao';
 import { CartaoAtividade } from '@/components/CartaoAtividade';
@@ -43,6 +44,9 @@ export default function MinhasAtividades() {
 
   return (
     <>
+      <Link href="/campo" className="block rounded-xl bg-mata p-4 text-center font-semibold text-white">
+        Abrir modo campo (funciona sem internet)
+      </Link>
       <Cartao titulo={`A fazer (${abertas.length})`}>{lista(abertas, 'Nenhum serviço pendente.')}</Cartao>
       <Cartao titulo="Meus talhões">
         {dados.talhoes.length === 0 ? <Vazio>Nenhum talhão sob sua responsabilidade.</Vazio> : (

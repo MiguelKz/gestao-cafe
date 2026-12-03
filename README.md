@@ -5,17 +5,20 @@ Sistema de gestão para produtores de café arábica.
 - [Especificação](docs/especificacao.md)
 - [Plano e decisões da Fase 1](docs/plano-fase-1.md)
 
-**Situação:** Fases 1, 2 e 3 implementadas.
+**Situação:** Fases 1 a 4 implementadas.
 
 - Fase 1: contas, permissões, propriedades, talhões, safras e histórico de alterações.
 - Fase 2: despesas com anexos e rateio, colheitas, vendas, caixa e o painel de custo por saca.
 
 - Fase 3: calendário de atividades, funcionários, responsabilidades, horas, pagamentos, máquinas e a área do operador.
 
-Mapa, aplicativo de campo offline, fotos, cotações, simuladores, relatórios e notificações são das fases seguintes.
+- Fase 4: mapa dos talhões, aplicativo de campo que funciona sem internet e fotos.
+
+Cotações, simuladores, relatórios e notificações são da Fase 5.
 
 - [Regras de cálculo da Fase 2](docs/fase-2.md)
 - [Regras da operação (Fase 3)](docs/fase-3.md)
+- [Mapa e aplicativo de campo (Fase 4)](docs/mapa.md)
 
 ## Requisitos
 
@@ -39,6 +42,18 @@ npm run dev
 | API (saúde) | http://localhost:4100/health |
 | E-mails enviados em desenvolvimento (Mailpit) | http://localhost:8035 |
 | PostgreSQL | 127.0.0.1:5440 |
+
+### Testar o modo campo sem internet
+
+O service worker só é ligado no build de produção:
+
+```bash
+npm run build
+npm run dev -w apps/api      # em um terminal
+npm run start -w apps/web    # em outro
+```
+
+Entre como operador, abra http://localhost:3100/campo, espere carregar e então desligue a rede.
 
 ## Demonstração
 

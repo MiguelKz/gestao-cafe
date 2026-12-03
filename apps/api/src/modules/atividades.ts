@@ -23,6 +23,7 @@ import {
   veValores,
   type Acesso,
 } from '../shared/operacao';
+import { umaVezSo } from '../shared/operacoes';
 import { safraComAcesso, travarSafraAberta } from '../shared/safra';
 import { manutencaoVencida, parametros } from './maquinas';
 
@@ -35,6 +36,7 @@ const incluir = {
   maquina: { select: { nome: true } },
   safra: { select: { nome: true, inicioColheita: true } },
   produtos: true,
+  fotos: { select: { id: true }, orderBy: { criadaEm: 'asc' } },
   apontamentos: { where: { canceladoEm: null } },
   usos: { where: { canceladoEm: null }, include: { maquina: true } },
   despesas: { where: { canceladaEm: null, tipo: 'REALIZADO' } },
@@ -132,6 +134,46 @@ async function atividadeDoUsuario(usuarioId: string, id: string) {
 
 const periodoSchema = z.object({ de: z.iso.date(), ate: z.iso.date() });
 
+/** Tudo o que a pessoa precisa em campo, só o que é dela e sem valores. */
+async function dadosDoOperador(acesso: Acesso, usuarioId: string) {
+  const funcionario = await db.funcionario.findFirst({
+    where: { propriedadeId: acesso.propriedadeId, usuarioId, arquivadoEm: null },
+  });
+  if (!funcionario) return { funcionario: null };
+  const semValores = { ...acesso, perfil: 'OPERADOR' as const, permissoes: [] };
+  const [atividades, atribuicoes, horas, maquinas, safra] = await Promise.all([
+    listar(semValores, { responsavelId: funcionario.id, status: { not: 'CANCELADA' } }),
+    db.atribuicao.findMany({
+      where: { funcionarioId: funcionario.id, fim: null },
+      include: { talhao: { select: { codigo: true, nome: true, area: true, variedade: true } } },
+    }),
+    db.apontamento.findMany({
+      where: { funcionarioId: funcionario.id, canceladoEm: null },
+      select: { id: true, inicioEm: true, fimEm: true, horas: true, atividade: { select: { nome: true } } },
+      orderBy: { inicioEm: 'desc' },
+      take: 100,
+    }),
+    db.maquina.findMany({
+      where: { propriedadeId: acesso.propriedadeId, arquivadaEm: null },
+      select: { id: true, nome: true, horimetro: true },
+      orderBy: { nome: 'asc' },
+    }),
+    db.safra.findFirst({
+      where: { propriedadeId: acesso.propriedadeId, status: 'ABERTA' },
+      select: { id: true },
+      orderBy: { inicio: 'desc' },
+    }),
+  ]);
+  return {
+    safraId: safra?.id ?? null,
+    funcionario: { id: funcionario.id, nome: funcionario.nome },
+    atividades,
+    talhoes: atribuicoes.map((a) => ({ id: a.talhaoId, ...a.talhao })),
+    horas,
+    maquinas,
+  };
+}
+
 export function rotasAtividades() {
   const rotas = Router();
 
@@ -181,9 +223,12 @@ export function rotasAtividades() {
     if (!gestor && (status === 'CANCELADA' || atividade.status === 'CANCELADA')) {
       throw new ErroApp(403, 'Só quem distribui as atividades pode cancelar ou retomar.');
     }
-    if (atividade.status === 'CONCLUIDA') throw new ErroApp(409, 'A atividade já foi concluída.');
     await db.$transaction(async (tx) => {
+      await umaVezSo(tx, req);
       await travarSafraAberta(tx, atividade.safraId);
+      const atual = await tx.atividade.findUniqueOrThrow({ where: { id: atividade.id } });
+      if (atual.status === 'CONCLUIDA') throw new ErroApp(409, 'A atividade já foi concluída.');
+      if (!gestor && atual.status === 'CANCELADA') throw new ErroApp(409, 'A atividade foi cancelada.');
       await tx.atividade.update({ where: { id: atividade.id }, data: { status, motivo: status === 'IMPEDIDA' ? motivo : null } });
       await auditar(tx, {
         propriedadeId: acesso.propriedadeId, usuarioId: req.usuarioId, entidade: 'atividade', registroId: atividade.id,
@@ -198,6 +243,7 @@ export function rotasAtividades() {
     const { atividade, acesso } = await atividadeDoUsuario(req.usuarioId, String(req.params.id));
     const dados = conclusaoSchema.parse(req.body);
     await db.$transaction(async (tx) => {
+      await umaVezSo(tx, req);
       await travarSafraAberta(tx, atividade.safraId);
       const { count } = await tx.atividade.updateMany({
         where: { id: atividade.id, status: { notIn: ['CONCLUIDA', 'CANCELADA'] } },
@@ -232,42 +278,26 @@ export function rotasAtividades() {
   // ---------- Área do operador: só o que é da própria pessoa, sem valores ----------
   rotas.get('/propriedades/:id/minhas', exigirLogin, async (req, res) => {
     const acesso = await exigirAcesso(req.usuarioId, String(req.params.id), 'campo');
-    const funcionario = await db.funcionario.findFirst({
-      where: { propriedadeId: acesso.propriedadeId, usuarioId: req.usuarioId, arquivadoEm: null },
-    });
-    if (!funcionario) return void res.json({ funcionario: null });
-    const semValores = { ...acesso, perfil: 'OPERADOR' as const, permissoes: [] };
-    const [atividades, atribuicoes, horas, maquinas, safra] = await Promise.all([
-      listar(semValores, { responsavelId: funcionario.id, status: { not: 'CANCELADA' } }),
-      db.atribuicao.findMany({
-        where: { funcionarioId: funcionario.id, fim: null },
-        include: { talhao: { select: { codigo: true, nome: true, area: true, variedade: true } } },
-      }),
-      db.apontamento.findMany({
-        where: { funcionarioId: funcionario.id, canceladoEm: null },
-        select: { id: true, inicioEm: true, fimEm: true, horas: true, atividade: { select: { nome: true } } },
-        orderBy: { inicioEm: 'desc' },
-        take: 100,
-      }),
-      db.maquina.findMany({
-        where: { propriedadeId: acesso.propriedadeId, arquivadaEm: null },
-        select: { id: true, nome: true, horimetro: true },
-        orderBy: { nome: 'asc' },
-      }),
-      db.safra.findFirst({
-        where: { propriedadeId: acesso.propriedadeId, status: 'ABERTA' },
-        select: { id: true },
-        orderBy: { inicio: 'desc' },
+    res.json(await dadosDoOperador(acesso, req.usuarioId));
+  });
+
+  // Um único pacote para o aparelho guardar e funcionar sem internet.
+  rotas.get('/campo', exigirLogin, async (req, res) => {
+    const [usuario, membros] = await Promise.all([
+      db.usuario.findUniqueOrThrow({ where: { id: req.usuarioId }, select: { id: true, nome: true, demonstracao: true } }),
+      db.membro.findMany({
+        where: { usuarioId: req.usuarioId, propriedade: { arquivadaEm: null } },
+        include: { propriedade: true },
       }),
     ]);
-    res.json({
-      safraId: safra?.id ?? null,
-      funcionario: { id: funcionario.id, nome: funcionario.nome },
-      atividades,
-      talhoes: atribuicoes.map((a) => ({ id: a.talhaoId, ...a.talhao })),
-      horas,
-      maquinas,
-    });
+    const propriedades = [];
+    for (const membro of membros) {
+      const dados = await dadosDoOperador(membro, req.usuarioId);
+      if (dados.funcionario) {
+        propriedades.push({ id: membro.propriedadeId, nome: membro.propriedade.nome, ...dados });
+      }
+    }
+    res.json({ usuario, propriedades, geradoEm: new Date().toISOString() });
   });
 
   rotas.get('/propriedades/:id/resumo-operacao', exigirLogin, async (req, res) => {

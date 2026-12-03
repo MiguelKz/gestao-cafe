@@ -6,3 +6,5 @@ export * from './financeiro';
 export * from './custos';
 export * from './operacao';
 export * from './esquemas-operacao';
+export * from './mapa';
+export * from './sincronizacao';

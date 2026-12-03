@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { Botao, Carregando } from '@/components/ui';
 import { api } from '@/lib/api';
+import { limparPacote } from '@/lib/campo';
 import type { Usuario } from '@/lib/tipos';
 import { useDados } from '@/lib/useDados';
 
@@ -43,6 +44,7 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
             className="md:mt-2"
             onClick={async () => {
               await api('/auth/sair', 'POST');
+              await limparPacote().catch(() => {});
               rota.replace('/entrar');
             }}
           >

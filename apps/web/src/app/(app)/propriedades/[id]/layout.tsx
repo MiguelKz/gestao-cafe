@@ -23,6 +23,7 @@ export default function LayoutPropriedade({ children }: { children: ReactNode })
   const base = `/propriedades/${id}`;
   const abas = [
     { grupo: 'Fazenda', href: base, rotulo: 'Visão geral', acao: 'ver_propriedade' },
+    { grupo: 'Fazenda', href: `${base}/mapa`, rotulo: 'Mapa', acao: 'ver_propriedade' },
     { grupo: 'Fazenda', href: `${base}/talhoes`, rotulo: 'Talhões', acao: 'ver_lavoura' },
     { grupo: 'Fazenda', href: `${base}/safras`, rotulo: 'Safras', acao: 'ver_lavoura' },
     { grupo: 'Fazenda', href: `${base}/producao`, rotulo: 'Produção', acao: 'ver_lavoura' },

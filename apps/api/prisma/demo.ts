@@ -31,6 +31,8 @@ const propriedade = await db.propriedade.create({
     nomeProprietario: 'Produtor Demonstração',
     municipio: 'Patrocínio',
     uf: 'MG',
+    latitude: -18.9900,
+    longitude: -47.0700,
     areaTotal: '52',
     areaCafe: '30',
     pesInformados: 120000,
@@ -243,6 +245,33 @@ for (const s of servicos) {
     data: { ...comum, ...turno, maquinaId: trator.id, area: 9, combustivel: 42, precoLitro: 6, horimetroInicial: 1504, horimetroFinal: 1510 },
   });
 }
+
+// Desenhos inventados: retângulos perto das coordenadas fictícias da fazenda.
+const ponto = (leste: number, norte: number): [number, number] => [-47.0700 + leste / 105_300, -18.9900 + norte / 110_700];
+const retangulo = (x: number, y: number, largura: number, altura: number) => ({
+  type: 'Polygon' as const,
+  coordinates: [[ponto(x, y), ponto(x + largura, y), ponto(x + largura, y + altura), ponto(x, y + altura), ponto(x, y)]],
+});
+async function desenhar(tipo: string, nome: string, geometria: object, talhaoId: string | null = null) {
+  const [m] = await db.$queryRaw<{ area: number; comprimento: number }[]>`
+    SELECT ST_Area(g::geography) / 10000 AS area, ST_Length(g::geography) AS comprimento
+    FROM (SELECT ST_SetSRID(ST_GeomFromGeoJSON(${JSON.stringify(geometria)}), 4326) AS g) AS t`;
+  const linha = tipo === 'CARREADOR';
+  await db.areaMapa.create({
+    data: {
+      propriedadeId: propriedade.id, tipo, nome, talhaoId, geometria,
+      areaHa: linha ? null : m!.area.toFixed(4), comprimentoM: linha ? m!.comprimento.toFixed(2) : null,
+    },
+  });
+}
+// Alturas de 300 m; a largura dá a área. O T02 sai um pouco menor de propósito, para mostrar a divergência.
+for (const [i, [x, y, largura]] of ([[0, 0, 300], [320, 0, 255], [0, -320, 233], [253, -320, 200]] as const).entries()) {
+  const { talhao } = talhoes[i]!;
+  await desenhar('TALHAO', `${talhao.codigo} — ${talhao.nome}`, retangulo(x, y, largura, 300), talhao.id);
+}
+await desenhar('PERIMETRO', 'Perímetro da fazenda', retangulo(-80, -420, 900, 820));
+await desenhar('RESERVA', 'Reserva', retangulo(600, -400, 200, 760));
+await desenhar('CARREADOR', 'Carreador central', { type: 'LineString', coordinates: [ponto(-60, -10), ponto(590, -10)] });
 
 console.log(`Demonstração criada. Contas: ${contas.map((c) => c.email).join(', ')}. Senha: valor de DEMO_SENHA no .env.`);
 await db.$disconnect();

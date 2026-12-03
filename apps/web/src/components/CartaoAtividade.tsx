@@ -2,6 +2,7 @@
 import { formatarData, formatarNumero, PRIORIDADES, STATUS_ATIVIDADE, TIPOS_ATIVIDADE } from '@cafe/shared';
 import { type ReactNode, useState } from 'react';
 import { api } from '@/lib/api';
+import { comprimirFoto } from '@/lib/campo';
 import { hoje, reais } from '@/lib/formatos';
 import type { Atividade } from '@/lib/tipos-operacao';
 import { camposHorario, camposUsoExtra, type Opcoes } from './campos-operacao';
@@ -59,6 +60,34 @@ export function CartaoAtividade({ atividade: a, maquinas, podeExecutar, aoMudar,
         <p className="mt-1 text-sm text-gray-600">Custo previsto {reais(a.custoPrevisto)} · apropriado {reais(a.custoRealizado)}</p>
       )}
       {a.avisos.map((t) => <p key={t} className="mt-2 rounded border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">⚠ {t}</p>)}
+      {a.fotos.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {a.fotos.map((f, i) => (
+            <a key={f.id} href={`/api/fotos/${f.id}`} target="_blank" rel="noreferrer">
+              {/* A foto exige sessão; o otimizador de imagens do Next não a alcançaria. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/fotos/${f.id}`} alt={`Foto ${i + 1} de ${a.nome}`} className="size-20 rounded-lg border border-linha object-cover" />
+            </a>
+          ))}
+        </div>
+      )}
+      {podeExecutar && a.status !== 'CANCELADA' && (
+        <label className="mt-2 inline-block cursor-pointer text-sm text-mata underline focus-within:outline">
+          Adicionar foto
+          <input type="file" accept="image/*" className="sr-only" onChange={async (e) => {
+            const arquivo = e.target.files?.[0];
+            e.target.value = '';
+            if (!arquivo) return;
+            setErro('');
+            try {
+              await api(`/atividades/${a.id}/fotos`, 'POST', await comprimirFoto(arquivo));
+              await aoMudar();
+            } catch (x) {
+              setErro((x as Error).message);
+            }
+          }} />
+        </label>
+      )}
       {erro && <div className="mt-2"><Aviso>{erro}</Aviso></div>}
 
       <div className="mt-3 flex flex-wrap gap-2">

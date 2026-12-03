@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
+import { JaAplicada } from './operacoes';
 
 export class ErroApp extends Error {
   constructor(readonly status: number, mensagem: string) {
@@ -10,6 +11,10 @@ export class ErroApp extends Error {
 export const naoEncontrado = () => new ErroApp(404, 'Registro não encontrado.');
 
 export const tratarErros: ErrorRequestHandler = (erro, _req, res, _next) => {
+  if (erro instanceof JaAplicada) {
+    res.status(204).end();
+    return;
+  }
   if (erro instanceof ZodError) {
     const campos: Record<string, string> = {};
     for (const problema of erro.issues) campos[problema.path.join('.')] ??= problema.message;
