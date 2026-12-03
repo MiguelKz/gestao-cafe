@@ -25,6 +25,7 @@ export default function Funcionarios() {
   const base = `/propriedades/${propriedade.id}`;
   const gestor = permitido('editar_operacao');
   const lista = useDados<Funcionario[]>(`${base}/funcionarios`);
+  const arquivados = useDados<Funcionario[]>(`${base}/funcionarios?arquivados=1`);
   const atribuicoes = useDados<Atribuicao[]>(`${base}/atribuicoes`);
   const talhoes = useDados<Talhao[]>(`${base}/talhoes`);
   const maquinas = useDados<Maquina[]>(`${base}/maquinas`);
@@ -36,7 +37,7 @@ export default function Funcionarios() {
     setFalha('');
     try {
       await acao();
-      await Promise.all([lista.recarregar(), atribuicoes.recarregar()]);
+      await Promise.all([lista.recarregar(), atribuicoes.recarregar(), arquivados.recarregar()]);
     } catch (e) {
       setFalha((e as Error).message);
     }
@@ -98,6 +99,29 @@ export default function Funcionarios() {
           </ul>
         )}
       </Cartao>
+
+      {!!arquivados.dados?.length && (
+        <details className="rounded-xl border border-linha bg-white p-4">
+          <summary className="font-semibold text-mata">Arquivados ({arquivados.dados.length})</summary>
+          <ul className="mt-3 space-y-2">
+            {arquivados.dados.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                {a.nome} · {a.funcao}
+                {gestor && (
+                  <span className="flex flex-wrap gap-2">
+                    <Botao tipo="secundario" onClick={() => executar(() => api(`/funcionarios/${a.id}/restaurar`, 'POST'))}>Restaurar</Botao>
+                    {permitido('gerir_equipe') && (
+                      <Botao tipo="perigo" onClick={() => confirm(`Remover os dados pessoais de ${a.nome}? Não tem volta. Horas e pagamentos ficam, sem o nome.`) && executar(() => api(`/funcionarios/${a.id}/anonimizar`, 'POST'))}>
+                        Remover dados pessoais
+                      </Botao>
+                    )}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       <Cartao titulo="Responsáveis por talhão">
         {gestor && (

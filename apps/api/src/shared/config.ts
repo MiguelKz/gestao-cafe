@@ -18,5 +18,16 @@ export const config = {
   smtpUrl: process.env.SMTP_URL ?? 'smtp://127.0.0.1:1035',
   remetente: process.env.EMAIL_REMETENTE ?? 'nao-responda@gestao-cafe.test',
   pastaAnexos: process.env.UPLOAD_DIR ?? fileURLToPath(new URL('../../../../uploads', import.meta.url)),
+  /** Em produção, contas novas só usam o sistema depois de confirmar o e-mail. */
+  exigirEmailConfirmado: (process.env.EXIGIR_EMAIL_CONFIRMADO ?? (process.env.NODE_ENV === 'production' ? 'sim' : 'nao')) === 'sim',
+  s3: process.env.S3_BUCKET
+    ? {
+        endpoint: obrigatoria('S3_ENDPOINT'),
+        bucket: process.env.S3_BUCKET,
+        accessKey: obrigatoria('S3_ACCESS_KEY'),
+        secretKey: obrigatoria('S3_SECRET_KEY'),
+        region: process.env.S3_REGION || 'us-east-1',
+      }
+    : null,
   producao: process.env.NODE_ENV === 'production',
 };

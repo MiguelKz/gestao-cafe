@@ -29,13 +29,12 @@ Usam os mesmos cálculos das telas. Valores respeitam as permissões de quem ger
 
 ## Avisos
 
-Calculados na hora; só o "lido" é guardado. Não há envio por e-mail nem WhatsApp: o tipo `CanalDeAviso`
-em `apps/api/src/modules/notificacoes.ts` marca onde ligar.
+Calculados na hora; só o "lido" é guardado. Quem marcar a opção em Minha conta recebe um resumo diário
+por e-mail. Não há WhatsApp: o tipo `CanalDeAviso` em `apps/api/src/modules/notificacoes.ts` marca onde ligar.
 
-## O que a especificação pede e ainda falta
+## Depois da Fase 5
 
-- Exportação e exclusão de dados pessoais (LGPD) e confirmação de e-mail no cadastro.
-- Backup automático com restauração testada, implantação com HTTPS e armazenamento compatível com S3.
-- Testes de ponta a ponta automatizados.
-- Envio de avisos por e-mail e WhatsApp.
-- Itens fora do escopo: inteligência artificial, clima, estoque, fornecedores, rastreabilidade e GPS.
+Privacidade, confirmação de e-mail, armazenamento S3, resumo por e-mail, publicação, backup e testes de ponta a ponta
+foram acrescentados em seguida: ver [producao.md](producao.md).
+
+Continuam fora: WhatsApp, inteligência artificial, clima, estoque, fornecedores, rastreabilidade e GPS.

@@ -15,6 +15,7 @@ declare global {
     interface Request {
       usuarioId: string;
       sessaoId: string;
+      emailPendente: boolean;
     }
   }
 }
@@ -68,7 +69,8 @@ export async function encerrarSessao(req: Request, res: Response) {
   res.clearCookie('renovacao', { ...opcoesCookie, path: CAMINHO_RENOVACAO });
 }
 
-export const exigirLogin: RequestHandler = async (req, _res, next) => {
+/** Sessão válida, mesmo sem e-mail confirmado. */
+export const exigirSessao: RequestHandler = async (req, _res, next) => {
   const falha = new ErroApp(401, 'Entre na sua conta para continuar.');
   let dados: jwt.JwtPayload;
   try {
@@ -76,11 +78,24 @@ export const exigirLogin: RequestHandler = async (req, _res, next) => {
   } catch {
     throw falha;
   }
-  const sessao = await db.sessao.findUnique({ where: { id: String(dados.sid) } });
+  const sessao = await db.sessao.findUnique({
+    where: { id: String(dados.sid) },
+    include: { usuario: { select: { emailConfirmadoEm: true, demonstracao: true } } },
+  });
   if (!sessao || sessao.revogadaEm || sessao.usuarioId !== dados.sub) throw falha;
   req.usuarioId = sessao.usuarioId;
   req.sessaoId = sessao.id;
+  req.emailPendente = !sessao.usuario.emailConfirmadoEm && !sessao.usuario.demonstracao;
   next();
+};
+
+export const exigirLogin: RequestHandler = async (req, res, next) => {
+  await exigirSessao(req, res, () => {
+    if (config.exigirEmailConfirmado && req.emailPendente) {
+      throw new ErroApp(403, 'Confirme o seu e-mail para continuar. Veja o link que enviamos.');
+    }
+    next();
+  });
 };
 
 /**

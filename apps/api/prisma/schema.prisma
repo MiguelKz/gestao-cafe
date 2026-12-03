@@ -26,19 +26,24 @@ enum SituacaoTalhao {
 }
 
 model Usuario {
-  id               String        @id @default(uuid())
-  nome             String
-  email            String        @unique
-  senhaHash        String
-  telefone         String?
-  demonstracao     Boolean       @default(false)
-  criadoEm         DateTime      @default(now())
-  sessoes          Sessao[]
-  tokens           TokenSenha[]
-  membros          Membro[]
-  auditorias       Auditoria[]
-  funcionarios     Funcionario[]
-  antecedenciaDias Int           @default(7)
+  id                String        @id @default(uuid())
+  nome              String
+  email             String        @unique
+  senhaHash         String
+  telefone          String?
+  demonstracao      Boolean       @default(false)
+  criadoEm          DateTime      @default(now())
+  sessoes           Sessao[]
+  tokens            TokenSenha[]
+  membros           Membro[]
+  auditorias        Auditoria[]
+  funcionarios      Funcionario[]
+  antecedenciaDias  Int           @default(7)
+  emailConfirmadoEm DateTime?
+  avisosPorEmail    Boolean       @default(false)
+  ultimoResumoEm    DateTime?     @db.Date
+  excluidoEm        DateTime?
+  tokensEmail       TokenEmail[]
 }
 
 model Sessao {
@@ -565,4 +570,13 @@ model NotificacaoLida {
   lidaEm    DateTime @default(now())
 
   @@id([usuarioId, chave])
+}
+
+model TokenEmail {
+  id        String    @id @default(uuid())
+  usuarioId String
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiraEm  DateTime
+  usadoEm   DateTime?
 }

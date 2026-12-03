@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import express, { Router } from 'express';
 import { exigirAcesso } from '../shared/acesso';
-import { apagarArquivo, caminhoDoArquivo, salvarArquivo } from '../shared/arquivos';
+import { apagarArquivo, lerArquivo, salvarArquivo } from '../shared/arquivos';
 import { auditar } from '../shared/auditoria';
 import { exigirLogin } from '../shared/auth';
 import { db } from '../shared/db';
@@ -56,7 +56,7 @@ export function rotasFotos() {
     const foto = encontrar(await db.foto.findUnique({ where: { id: String(req.params.id) } }));
     await atividadeVisivel(req.usuarioId, foto.atividadeId);
     res.set({ 'content-type': foto.tipo, 'cache-control': 'private, no-store', 'content-disposition': 'inline' });
-    res.sendFile(caminhoDoArquivo(foto.id), { cacheControl: false });
+    res.send(await lerArquivo(foto.id));
   });
 
   rotas.delete('/fotos/:id', exigirLogin, async (req, res) => {

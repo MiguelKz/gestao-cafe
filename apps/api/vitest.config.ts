@@ -15,6 +15,7 @@ export default defineConfig({
       DATABASE_URL: url.toString(),
       WEB_URL: 'http://localhost:3100',
       UPLOAD_DIR: join(tmpdir(), 'gestao-cafe-testes'),
+      EXIGIR_EMAIL_CONFIRMADO: 'nao',
     },
     globalSetup: './tests/preparar-banco.ts',
     fileParallelism: false,

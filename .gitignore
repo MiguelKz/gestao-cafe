@@ -10,3 +10,6 @@ apps/api/src/generated/
 next-env.d.ts
 *.tsbuildinfo
 uploads/
+backups/
+test-results/
+playwright-report/

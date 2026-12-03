@@ -16,7 +16,7 @@ Sistema de gestão para produtores de café arábica.
 
 - Fase 5: cotações, simuladores, alertas de eficiência, relatórios em PDF e Excel e avisos.
 
-O que ainda falta antes de usar com clientes está no fim de [docs/fase-5.md](docs/fase-5.md).
+Para colocar no ar, com backup e privacidade, veja [docs/producao.md](docs/producao.md).
 
 - [Regras de cálculo da Fase 2](docs/fase-2.md)
 - [Regras da operação (Fase 3)](docs/fase-3.md)
@@ -73,6 +73,16 @@ npm run typecheck
 
 Os testes de integração usam o banco `cafe_teste`, apagado a cada execução.
 
+Testes de ponta a ponta (usam o Edge instalado; `E2E_NAVEGADOR=chrome` para o Chrome). Precisam do
+`docker compose up`, das portas 3100 e 4100 livres e usam o banco `cafe_e2e`:
+
+```bash
+npm run test:e2e
+```
+
+O teste do armazenamento S3 só roda com `S3_TESTE_ENDPOINT`, `S3_TESTE_BUCKET`, `S3_TESTE_ACCESS_KEY`
+e `S3_TESTE_SECRET_KEY` apontando para um servidor de teste.
+
 ## Variáveis de ambiente
 
 | Variável | Uso |
@@ -93,12 +103,7 @@ Os testes de integração usam o banco `cafe_teste`, apagado a cada execução.
 - Senhas com bcrypt; tokens de sessão, senha e convite guardados só como hash.
 - Toda consulta de propriedade passa por `apps/api/src/shared/acesso.ts`.
 
-## Antes de ir para produção
+## Produção
 
-Os anexos ficam em disco; com mais de um servidor, troque `apps/api/src/shared/arquivos.ts` por um armazenamento
-compatível com S3. Ainda não há antivírus nos anexos, configuração de implantação, HTTPS, backup automático com restauração testada,
-confirmação de e-mail no cadastro, exportação e exclusão de dados (LGPD) nem testes de ponta a ponta.
-Em produção, use `NODE_ENV=production` (cookies somente em HTTPS).
-
-O `npm audit` aponta um alerta alto na biblioteca `effect`, usada pela ferramenta de linha de comando
-do Prisma; reavalie ao atualizar o Prisma.
+Ver [docs/producao.md](docs/producao.md). O `npm audit` aponta um alerta alto na biblioteca `effect`, usada pela
+ferramenta de linha de comando do Prisma; reavalie ao atualizar o Prisma.

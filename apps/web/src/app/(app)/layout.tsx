@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Botao, Carregando } from '@/components/ui';
 import { api } from '@/lib/api';
 import { limparPacote } from '@/lib/campo';
@@ -14,6 +14,23 @@ const MENU = [
   { href: '/notificacoes', rotulo: 'Avisos' },
   { href: '/perfil', rotulo: 'Minha conta' },
 ];
+
+function ConfirmeEmail({ email, aoConferir }: { email: string; aoConferir: () => Promise<void> }) {
+  const [mensagem, setMensagem] = useState('');
+  return (
+    <div className="space-y-3 rounded-xl border border-linha bg-white p-5">
+      <h1 className="text-xl font-semibold text-mata">Confirme o seu e-mail</h1>
+      <p>Enviamos um link para <strong>{email}</strong>. Abra-o para liberar o sistema.</p>
+      {mensagem && <p role="status" className="text-sm">{mensagem}</p>}
+      <div className="flex flex-wrap gap-2">
+        <Botao onClick={() => aoConferir()}>Já confirmei</Botao>
+        <Botao tipo="secundario" onClick={() => api('/eu/reenviar-confirmacao', 'POST').then(() => setMensagem('Enviamos um novo link.')).catch((e) => setMensagem(e.message))}>
+          Reenviar link
+        </Botao>
+      </div>
+    </div>
+  );
+}
 
 export default function Aplicacao({ children }: { children: ReactNode }) {
   const caminho = usePathname();
@@ -72,7 +89,10 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
             DEMONSTRAÇÃO — todos os dados são fictícios
           </p>
         )}
-        <main className="mx-auto max-w-5xl space-y-4 p-4 md:p-6">{children}</main>
+        <main className="mx-auto max-w-5xl space-y-4 p-4 md:p-6">
+          {/* Sem confirmar, só a própria conta fica acessível. */}
+          {usuario.precisaConfirmarEmail && caminho !== '/perfil' ? <ConfirmeEmail email={usuario.email} aoConferir={recarregar} /> : children}
+        </main>
       </div>
     </div>
   );

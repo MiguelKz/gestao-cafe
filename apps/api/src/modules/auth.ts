@@ -9,7 +9,7 @@ import {
 import bcrypt from 'bcrypt';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { abrirSessao, encerrarSessao, exigirLogin, renovarSessao } from '../shared/auth';
+import { abrirSessao, encerrarSessao, exigirLogin, exigirSessao, renovarSessao } from '../shared/auth';
 import { config } from '../shared/config';
 import { db } from '../shared/db';
 import type { Enviar } from '../shared/email';
@@ -19,9 +19,22 @@ import { hashToken, novoToken } from '../shared/tokens';
 const CUSTO = 12;
 // Comparado quando o e-mail não existe, para o tempo de resposta não denunciar contas.
 const HASH_FALSO = bcrypt.hashSync(novoToken(), CUSTO);
-const publico = { id: true, nome: true, email: true, telefone: true, demonstracao: true, antecedenciaDias: true } as const;
+const publico = { id: true, nome: true, email: true, telefone: true, demonstracao: true, antecedenciaDias: true, avisosPorEmail: true, emailConfirmadoEm: true } as const;
 
 export function rotasAuth(enviar: Enviar, limite: number) {
+  /** Envia o link de confirmação. Falha de e-mail não impede o cadastro: dá para pedir de novo. */
+  async function pedirConfirmacao(usuarioId: string, email: string) {
+    const token = novoToken();
+    await db.tokenEmail.create({
+      data: { usuarioId, tokenHash: hashToken(token), expiraEm: new Date(Date.now() + 48 * 3_600_000) },
+    });
+    enviar({
+      para: email,
+      assunto: 'Confirme o seu e-mail',
+      texto: `Para confirmar o seu e-mail, abra o link abaixo. Ele vale por 48 horas.\n\n${config.webUrl}/confirmar-email?token=${token}\n\nSe você não criou uma conta, ignore esta mensagem.`,
+    }).catch((erro) => console.error('Falha ao enviar confirmação:', erro.message));
+  }
+
   const rotas = Router();
   const limitar = rateLimit({
     windowMs: 15 * 60_000,
@@ -40,6 +53,7 @@ export function rotasAuth(enviar: Enviar, limite: number) {
       data: { nome, email, senhaHash: await bcrypt.hash(senha, CUSTO) },
       select: publico,
     });
+    await pedirConfirmacao(usuario.id, usuario.email);
     await abrirSessao(res, usuario.id);
     res.status(201).json(usuario);
   });
@@ -93,7 +107,8 @@ export function rotasAuth(enviar: Enviar, limite: number) {
         data: { usadoEm: new Date() },
       });
       if (count !== 1) throw invalido;
-      await tx.usuario.update({ where: { id: registro.usuarioId }, data: { senhaHash } });
+      // Quem abriu o link recebido por e-mail também comprovou o endereço.
+      await tx.usuario.update({ where: { id: registro.usuarioId }, data: { senhaHash, emailConfirmadoEm: new Date() } });
       await tx.sessao.updateMany({
         where: { usuarioId: registro.usuarioId, revogadaEm: null },
         data: { revogadaEm: new Date() },
@@ -102,8 +117,31 @@ export function rotasAuth(enviar: Enviar, limite: number) {
     res.status(204).end();
   });
 
-  rotas.get('/eu', exigirLogin, async (req, res) => {
-    res.json(await db.usuario.findUniqueOrThrow({ where: { id: req.usuarioId }, select: publico }));
+  rotas.post('/auth/confirmar-email', limitar, async (req, res) => {
+    const token = String(req.body?.token ?? '');
+    await db.$transaction(async (tx) => {
+      const registro = await tx.tokenEmail.findUnique({ where: { tokenHash: hashToken(token) } });
+      const { count } = registro
+        ? await tx.tokenEmail.updateMany({
+            where: { id: registro.id, usadoEm: null, expiraEm: { gt: new Date() } },
+            data: { usadoEm: new Date() },
+          })
+        : { count: 0 };
+      if (!count) throw new ErroApp(400, 'Link inválido ou expirado. Entre na conta e peça um novo.');
+      await tx.usuario.update({ where: { id: registro!.usuarioId }, data: { emailConfirmadoEm: new Date() } });
+    });
+    res.status(204).end();
+  });
+
+  rotas.post('/eu/reenviar-confirmacao', exigirSessao, limitar, async (req, res) => {
+    const usuario = await db.usuario.findUniqueOrThrow({ where: { id: req.usuarioId } });
+    if (!usuario.emailConfirmadoEm) await pedirConfirmacao(usuario.id, usuario.email);
+    res.status(204).end();
+  });
+
+  rotas.get('/eu', exigirSessao, async (req, res) => {
+    const usuario = await db.usuario.findUniqueOrThrow({ where: { id: req.usuarioId }, select: publico });
+    res.json({ ...usuario, precisaConfirmarEmail: config.exigirEmailConfirmado && req.emailPendente });
   });
 
   rotas.put('/eu', exigirLogin, async (req, res) => {

@@ -1,6 +1,6 @@
 import type { Categoria, Criterio, FormaVenda, Natureza, Perfil, ResumoSafra, UnidadeColheita } from '@cafe/shared';
 
-export interface Usuario { id: string; nome: string; email: string; telefone: string | null; demonstracao: boolean; antecedenciaDias: number }
+export interface Usuario { id: string; nome: string; email: string; telefone: string | null; demonstracao: boolean; antecedenciaDias: number; avisosPorEmail: boolean; precisaConfirmarEmail?: boolean }
 
 export interface Propriedade {
   id: string; nome: string; municipio: string; uf: string; demonstracao: boolean; arquivadaEm: string | null;

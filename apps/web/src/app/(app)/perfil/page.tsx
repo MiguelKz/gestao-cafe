@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Formulario } from '@/components/Formulario';
+import { Privacidade } from '@/components/Privacidade';
 import { Aviso, Carregando, Cartao } from '@/components/ui';
 import { api } from '@/lib/api';
 import type { Usuario } from '@/lib/tipos';
@@ -19,7 +20,7 @@ export default function Perfil() {
         <p className="mb-3 text-sm text-gray-600">E-mail: {usuario.email}</p>
         <Formulario
           inicial={{ ...usuario }}
-          campos={[{ nome: 'nome', rotulo: 'Nome', obrigatorio: true }, { nome: 'telefone', rotulo: 'Telefone' }, { nome: 'antecedenciaDias', rotulo: 'Avisar com quantos dias de antecedência', tipo: 'inteiro' }]}
+          campos={[{ nome: 'nome', rotulo: 'Nome', obrigatorio: true }, { nome: 'telefone', rotulo: 'Telefone' }, { nome: 'antecedenciaDias', rotulo: 'Avisar com quantos dias de antecedência', tipo: 'inteiro' }, { nome: 'avisosPorEmail', rotulo: 'Receber um resumo diário dos avisos por e-mail', tipo: 'marcar' }]}
           enviar={async (dados) => {
             await api('/eu', 'PUT', dados);
             setMensagem('Dados salvos.');
@@ -43,6 +44,7 @@ export default function Perfil() {
           />
         </Cartao>
       )}
+      <Privacidade demonstracao={usuario.demonstracao} />
     </>
   );
 }

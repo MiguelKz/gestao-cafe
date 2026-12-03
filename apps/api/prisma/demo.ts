@@ -22,7 +22,7 @@ await db.usuario.deleteMany({ where: { demonstracao: true } });
 const senhaHash = await bcrypt.hash(senha, 12);
 const usuarios = [];
 for (const { email, nome, perfil } of contas) {
-  usuarios.push({ perfil, ...(await db.usuario.create({ data: { email, nome, senhaHash, demonstracao: true } })) });
+  usuarios.push({ perfil, ...(await db.usuario.create({ data: { email, nome, senhaHash, demonstracao: true, emailConfirmadoEm: new Date() } })) });
 }
 
 const propriedade = await db.propriedade.create({

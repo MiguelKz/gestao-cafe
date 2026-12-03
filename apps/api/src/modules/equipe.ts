@@ -2,7 +2,7 @@ import { aceitarConviteSchema, conviteSchema, membroSchema } from '@cafe/shared'
 import { Router } from 'express';
 import { exigirAcesso } from '../shared/acesso';
 import { auditar } from '../shared/auditoria';
-import { exigirLogin } from '../shared/auth';
+import { exigirLogin, exigirSessao } from '../shared/auth';
 import { config } from '../shared/config';
 import { db } from '../shared/db';
 import type { Enviar } from '../shared/email';
@@ -89,7 +89,7 @@ export function rotasEquipe(enviar: Enviar) {
     res.status(204).end();
   });
 
-  rotas.post('/convites/aceitar', exigirLogin, async (req, res) => {
+  rotas.post('/convites/aceitar', exigirSessao, async (req, res) => {
     const { token } = aceitarConviteSchema.parse(req.body);
     const usuario = await db.usuario.findUniqueOrThrow({ where: { id: req.usuarioId } });
     const propriedadeId = await db.$transaction(async (tx) => {
@@ -104,6 +104,8 @@ export function rotasEquipe(enviar: Enviar) {
         data: { aceitoEm: new Date() },
       });
       if (!count) throw invalido;
+      // O convite chegou por e-mail e é para este endereço: está comprovado.
+      await tx.usuario.update({ where: { id: usuario.id }, data: { emailConfirmadoEm: usuario.emailConfirmadoEm ?? new Date() } });
       const membro = await tx.membro.create({
         data: {
           usuarioId: usuario.id,

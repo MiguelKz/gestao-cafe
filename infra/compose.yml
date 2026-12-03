@@ -1,0 +1,104 @@
+# Produção em um único servidor. Uso: docker compose -f infra/compose.yml --env-file .env.producao up -d --build
+name: gestao-cafe-producao
+
+x-app: &app
+  image: gestao-cafe:local
+  build:
+    context: ..
+    dockerfile: infra/Dockerfile
+  restart: unless-stopped
+
+x-ambiente: &ambiente
+  DATABASE_URL: postgresql://cafe:${POSTGRES_PASSWORD}@banco:5432/cafe
+  JWT_SECRET: ${JWT_SECRET:?defina em .env.producao}
+  WEB_URL: ${WEB_URL:?defina em .env.producao}
+  API_HOST: 0.0.0.0
+  API_PORT: "4100"
+  SMTP_URL: ${SMTP_URL:?defina o servidor de e-mail em .env.producao}
+  EMAIL_REMETENTE: ${EMAIL_REMETENTE:?defina em .env.producao}
+  UPLOAD_DIR: /dados/uploads
+  S3_ENDPOINT: ${S3_ENDPOINT:-}
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+  S3_REGION: ${S3_REGION:-}
+  COTACAO_CAFE_URL: ${COTACAO_CAFE_URL:-}
+  COTACAO_CAFE_TOKEN: ${COTACAO_CAFE_TOKEN:-}
+  COTACAO_CAFE_FONTE: ${COTACAO_CAFE_FONTE:-}
+
+services:
+  banco:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cafe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina em .env.producao}
+      POSTGRES_DB: cafe
+    volumes:
+      - banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U cafe -d cafe"]
+      interval: 3s
+      retries: 30
+
+  migrar:
+    <<: *app
+    restart: "no"
+    command: ["npx", "--workspace", "apps/api", "prisma", "migrate", "deploy"]
+    environment: *ambiente
+    depends_on:
+      banco: { condition: service_healthy }
+
+  api:
+    <<: *app
+    command: ["npm", "start", "--workspace", "apps/api"]
+    environment: *ambiente
+    volumes:
+      - arquivos:/dados/uploads
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4100/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      retries: 30
+
+  web:
+    <<: *app
+    command: ["npm", "start", "--workspace", "apps/web"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:?defina em .env.producao}
+    ports:
+      - "${PORTA_HTTP:-80}:80"
+      - "${PORTA_HTTPS:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+    depends_on: [web]
+
+  backup:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    entrypoint: ["sh", "/scripts/backup.sh"]
+    environment:
+      PGHOST: banco
+      PGUSER: cafe
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: cafe
+      MANTER_DIAS: ${MANTER_DIAS:-14}
+    volumes:
+      - .:/scripts:ro
+      - ${PASTA_BACKUP:-../backups}:/backups
+      - arquivos:/dados/uploads:ro
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+
+volumes:
+  banco:
+  arquivos:
+  certificados:

@@ -1,0 +1,9 @@
+# O Caddy obtém e renova o certificado HTTPS sozinho. Com DOMINIO=localhost usa um certificado local.
+{$DOMINIO} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 11MB
+	}
+	reverse_proxy web:3100
+}

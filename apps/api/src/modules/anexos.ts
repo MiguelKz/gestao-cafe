@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import express, { Router, type Request } from 'express';
 import type { Acao } from '@cafe/shared';
 import { exigirAcesso } from '../shared/acesso';
-import { apagarArquivo, caminhoDoArquivo, salvarArquivo } from '../shared/arquivos';
+import { apagarArquivo, lerArquivo, salvarArquivo } from '../shared/arquivos';
 import { auditar } from '../shared/auditoria';
 import { exigirLogin } from '../shared/auth';
 import { db } from '../shared/db';
@@ -81,7 +81,7 @@ export function rotasAnexos() {
       'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(anexo.nome)}`,
       'cache-control': 'private, no-store',
     });
-    res.sendFile(caminhoDoArquivo(anexo.id), { cacheControl: false });
+    res.send(await lerArquivo(anexo.id));
   });
 
   rotas.delete('/anexos/:id', exigirLogin, async (req, res) => {

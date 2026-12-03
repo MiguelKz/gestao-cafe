@@ -40,6 +40,7 @@ export const redefinirSenhaSchema = z.object({ token: texto(200), senha });
 export const perfilSchema = z.object({
   nome: texto(),
   telefone: textoOpcional(30),
+  avisosPorEmail: z.boolean().optional(),
   antecedenciaDias: z.coerce.number().int('Use um número inteiro').min(0).max(60).nullish().transform((v) => v ?? undefined),
 });
 export const trocarSenhaSchema = z.object({ senhaAtual: z.string().min(1).max(200), senha });

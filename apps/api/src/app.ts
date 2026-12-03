@@ -15,6 +15,7 @@ import { rotasMaoDeObra } from './modules/mao-de-obra';
 import { rotasMaquinas } from './modules/maquinas';
 import { rotasMercado } from './modules/mercado';
 import { rotasNotificacoes } from './modules/notificacoes';
+import { rotasPrivacidade } from './modules/privacidade';
 import { rotasRelatorios } from './modules/relatorios';
 import { rotasPropriedades } from './modules/propriedades';
 import { rotasSafras } from './modules/safras';
@@ -26,7 +27,7 @@ import { naoEncontrado, tratarErros } from './shared/erros';
 
 export function criarApp({ enviar, limiteAuth = 30, buscarJson = buscarJsonHttp }: { enviar: Enviar; limiteAuth?: number; buscarJson?: BuscarJson }) {
   const app = express();
-  app.set('trust proxy', 'loopback');
+  app.set('trust proxy', ['loopback', 'uniquelocal']);
   app.use(helmet());
   app.get('/health', async (_req, res) => {
     await db.$queryRaw`SELECT 1`;
@@ -37,7 +38,7 @@ export function criarApp({ enviar, limiteAuth = 30, buscarJson = buscarJsonHttp 
   app.use(cookieParser());
   app.use('/api', protegerCsrf, rotasAuth(enviar, limiteAuth), rotasEquipe(enviar), rotasPropriedades(), rotasSafras(), rotasLancamentos(), rotasAnexos(), rotasIndicadores(),
     rotasMaoDeObra(), rotasMaquinas(), rotasAtividades(), rotasFotos(), rotasMapa(),
-    rotasMercado(buscarJson), rotasAnalise(), rotasRelatorios(), rotasNotificacoes());
+    rotasMercado(buscarJson), rotasAnalise(), rotasRelatorios(), rotasNotificacoes(), rotasPrivacidade());
   app.use(() => {
     throw naoEncontrado();
   });
