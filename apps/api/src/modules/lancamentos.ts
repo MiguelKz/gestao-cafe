@@ -49,6 +49,20 @@ async function exigirEstoque(tx: Transacao, safraId: string, sacas: string, form
   }
 }
 
+async function exigirAtividade(tx: Transacao, safraId: string, id: string | null) {
+  if (id && !(await tx.atividade.count({ where: { id, safraId } }))) {
+    throw new ErroApp(400, 'Atividade não encontrada nesta safra.');
+  }
+}
+
+function exigirManual(origem: string | null) {
+  if (origem) {
+    throw new ErroApp(409, origem === 'PAGAMENTO'
+      ? 'Esta despesa veio de um pagamento. Cancele o pagamento na tela de horas.'
+      : 'Esta despesa foi calculada pelas máquinas. Gere a depreciação de novo na tela de máquinas.');
+  }
+}
+
 const incluirDespesa = {
   rateio: { select: { talhaoId: true, percentual: true } },
   anexos: { select: { id: true, nome: true, tamanho: true } },
@@ -93,6 +107,7 @@ export function rotasLancamentos() {
     const criada = await db.$transaction(async (tx) => {
       await travarSafraAberta(tx, safra.id);
       await exigirParticipantes(tx, safra.id, [...rateio.map((r) => r.talhaoId), ...(campos.talhaoId ? [campos.talhaoId] : [])]);
+      await exigirAtividade(tx, safra.id, campos.atividadeId);
       const despesa = await tx.despesa.create({
         data: { ...campos, safraId: safra.id, propriedadeId: safra.propriedadeId, rateio: { create: rateio } },
         include: incluirDespesa,
@@ -108,8 +123,10 @@ export function rotasLancamentos() {
 
   rotas.put('/despesas/:id', exigirLogin, async (req, res) => {
     const { item, propriedadeId } = await despesaDe(req.usuarioId, String(req.params.id), 'editar_financeiro');
+    exigirManual(item.origem);
     const { rateio, campos } = lerDespesa(req.body);
     const depois = await db.$transaction(async (tx) => {
+      await exigirAtividade(tx, item.safraId, campos.atividadeId);
       await travarSafraAberta(tx, item.safraId);
       await exigirParticipantes(tx, item.safraId, [...rateio.map((r) => r.talhaoId), ...(campos.talhaoId ? [campos.talhaoId] : [])]);
       const despesa = await tx.despesa.update({
@@ -128,6 +145,7 @@ export function rotasLancamentos() {
 
   rotas.delete('/despesas/:id', exigirLogin, async (req, res) => {
     const { item, propriedadeId } = await despesaDe(req.usuarioId, String(req.params.id), 'editar_financeiro');
+    exigirManual(item.origem);
     await db.$transaction(async (tx) => {
       await travarSafraAberta(tx, item.safraId);
       await tx.despesa.update({ where: { id: item.id }, data: { canceladaEm: new Date() } });

@@ -9,8 +9,8 @@ export const UFS = [
 
 export const FUSOS = ['America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco'] as const;
 
-const texto = (max = 120) => z.string().trim().min(1, 'Preencha este campo').max(max);
-const textoOpcional = (max = 2000) =>
+export const texto = (max = 120) => z.string().trim().min(1, 'Preencha este campo').max(max);
+export const textoOpcional = (max = 2000) =>
   z.string().trim().max(max).nullish().transform((v) => v || null);
 
 const decimal = z
@@ -18,14 +18,14 @@ const decimal = z
   .transform(String)
   .pipe(z.string().regex(/^\d{1,9}(\.\d{1,4})?$/, 'Informe um número válido, sem sinal'));
 const decimalPositivo = decimal.refine((v) => Number(v) > 0, 'Deve ser maior que zero');
-const decimalOpcional = decimal.nullish().transform((v) => v ?? null);
-const inteiroOpcional = z.coerce.number().int('Use um número inteiro').min(0).max(100_000_000)
+export const decimalOpcional = decimal.nullish().transform((v) => v ?? null);
+export const inteiroOpcional = z.coerce.number().int('Use um número inteiro').min(0).max(100_000_000)
   .nullish().transform((v) => v ?? null);
 const coordenada = (limite: number) =>
   z.coerce.number().min(-limite).max(limite).nullish().transform((v) => v ?? null);
 
-const data = z.iso.date('Data inválida');
-const dataOpcional = data.nullish().transform((v) => v ?? null);
+export const data = z.iso.date('Data inválida');
+export const dataOpcional = data.nullish().transform((v) => v ?? null);
 
 const email = z.string().trim().toLowerCase().pipe(z.email('E-mail inválido'));
 const senha = z
@@ -107,13 +107,13 @@ export const membroSchema = z.object({ perfil: z.enum(['GERENTE', 'OPERADOR']), 
 export const aceitarConviteSchema = z.object({ token: texto(200) });
 
 const chaves = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
-const dinheiro = z
+export const dinheiro = z
   .union([z.string(), z.number()])
   .transform(String)
   .pipe(z.string().regex(/^\d{1,11}(\.\d{1,2})?$/, 'Informe um valor com até 2 casas'));
 const dinheiroPositivo = dinheiro.refine((v) => Number(v) > 0, 'Deve ser maior que zero');
 const dinheiroOuZero = dinheiro.nullish().transform((v) => v ?? '0');
-const idOpcional = z.string().max(60).nullish().transform((v) => v || null);
+export const idOpcional = z.string().max(60).nullish().transform((v) => v || null);
 
 export const despesaSchema = z
   .object({
@@ -128,6 +128,7 @@ export const despesaSchema = z
     vencimento: dataOpcional,
     pagamento: dataOpcional,
     talhaoId: idOpcional,
+    atividadeId: idOpcional,
     criterio: z.enum(chaves(CRITERIOS)).default('AREA'),
     rateio: z.array(z.object({ talhaoId: z.string().max(60), percentual: decimalPositivo })).max(500).default([]),
     quantidade: decimalOpcional,

@@ -10,6 +10,7 @@ import { useDados } from '@/lib/useDados';
 
 const LIBERACOES = {
   EDITAR_LAVOURA: 'Editar talhões, safras e produção',
+  EDITAR_OPERACAO: 'Distribuir atividades e gerir a equipe de campo',
   VER_FINANCEIRO: 'Ver o financeiro',
   EDITAR_FINANCEIRO: 'Lançar e editar o financeiro',
 } as const;

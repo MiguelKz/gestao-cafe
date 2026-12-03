@@ -37,6 +37,7 @@ export interface Despesa {
   vencimento: string | null; pagamento: string | null; talhaoId: string | null; talhao: { codigo: string; nome: string } | null;
   rateio: { talhaoId: string; percentual: string }[]; quantidade: string | null; unidade: string | null;
   fornecedor: string | null; formaPagamento: string | null; observacoes: string | null; anexos: Anexo[];
+  atividadeId: string | null; origem: 'PAGAMENTO' | 'DEPRECIACAO' | null;
 }
 export interface Colheita {
   id: string; talhaoId: string; data: string; quantidade: string; unidade: UnidadeColheita; rendimento: string | null;

@@ -5,14 +5,17 @@ Sistema de gestão para produtores de café arábica.
 - [Especificação](docs/especificacao.md)
 - [Plano e decisões da Fase 1](docs/plano-fase-1.md)
 
-**Situação:** Fases 1 e 2 implementadas.
+**Situação:** Fases 1, 2 e 3 implementadas.
 
 - Fase 1: contas, permissões, propriedades, talhões, safras e histórico de alterações.
 - Fase 2: despesas com anexos e rateio, colheitas, vendas, caixa e o painel de custo por saca.
 
-Funcionários, máquinas, atividades, mapa, cotações, simuladores, relatórios e notificações são das fases seguintes.
+- Fase 3: calendário de atividades, funcionários, responsabilidades, horas, pagamentos, máquinas e a área do operador.
+
+Mapa, aplicativo de campo offline, fotos, cotações, simuladores, relatórios e notificações são das fases seguintes.
 
 - [Regras de cálculo da Fase 2](docs/fase-2.md)
+- [Regras da operação (Fase 3)](docs/fase-3.md)
 
 ## Requisitos
 

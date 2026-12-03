@@ -1,11 +1,13 @@
 'use client';
-import { formatarNumero } from '@cafe/shared';
+import { formatarData, formatarNumero, pode } from '@cafe/shared';
+import Link from 'next/link';
 import { useState } from 'react';
 import { camposPropriedade } from '@/components/campos';
 import { Formulario } from '@/components/Formulario';
 import { usePropriedade } from '@/components/propriedade';
-import { Aviso, Botao, Cartao, Indicador } from '@/components/ui';
+import { Aviso, Botao, Carregando, Cartao, Indicador } from '@/components/ui';
 import { api } from '@/lib/api';
+import { useDados } from '@/lib/useDados';
 
 export default function VisaoGeral() {
   const { propriedade: p, recarregar, permitido } = usePropriedade();
@@ -13,7 +15,11 @@ export default function VisaoGeral() {
   const [erro, setErro] = useState('');
 
   if (p.perfil === 'OPERADOR') {
-    return <Aviso tom="info">Seus talhões e atividades aparecerão aqui quando o administrador fizer as atribuições (recurso das próximas fases).</Aviso>;
+    return (
+      <Link className="block rounded-xl bg-mata p-5 text-center text-lg font-semibold text-white" href={`/propriedades/${p.id}/minhas`}>
+        Ver minhas atividades
+      </Link>
+    );
   }
 
   async function alternarArquivo() {
@@ -38,6 +44,7 @@ export default function VisaoGeral() {
   return (
     <>
       {erro && <Aviso>{erro}</Aviso>}
+      {pode(p.perfil, p.permissoes, 'ver_operacao') && <ResumoOperacao id={p.id} />}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Indicador rotulo="Área total" valor={`${formatarNumero(p.areaTotal)} ha`} />
         <Indicador rotulo="Área de café" valor={`${formatarNumero(p.areaCafe)} ha`} />
@@ -77,6 +84,34 @@ export default function VisaoGeral() {
               </div>
             ))}
           </dl>
+        )}
+      </Cartao>
+    </>
+  );
+}
+
+interface Resumo {
+  funcionarios: number; maquinas: number; manutencoesVencidas: string[]; pendentes: number; atrasadas: number;
+  proximas: { id: string; nome: string; data: string; talhao: { codigo: string } | null }[];
+}
+
+function ResumoOperacao({ id }: { id: string }) {
+  const { dados: r, erro, recarregar } = useDados<Resumo>(`/propriedades/${id}/resumo-operacao`);
+  if (!r) return <Carregando erro={erro} tentar={recarregar} />;
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Indicador rotulo="Atividades atrasadas" valor={r.atrasadas} />
+        <Indicador rotulo="Serviços pendentes" valor={r.pendentes} />
+        <Indicador rotulo="Funcionários" valor={r.funcionarios} />
+        <Indicador rotulo="Máquinas" valor={r.maquinas} />
+      </div>
+      {r.manutencoesVencidas.length > 0 && <Aviso tom="info">Manutenção vencida: {r.manutencoesVencidas.join(', ')}.</Aviso>}
+      <Cartao titulo="Próximas atividades" acoes={<Link className="text-mata underline" href={`/propriedades/${id}/atividades`}>Abrir calendário</Link>}>
+        {r.proximas.length === 0 ? <p className="text-sm text-gray-600">Nada programado.</p> : (
+          <ul className="space-y-1 text-sm">
+            {r.proximas.map((a) => <li key={a.id}>{formatarData(a.data)} — {a.nome}{a.talhao && ` (${a.talhao.codigo})`}</li>)}
+          </ul>
         )}
       </Cartao>
     </>

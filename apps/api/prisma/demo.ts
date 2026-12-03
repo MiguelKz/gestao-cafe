@@ -181,5 +181,68 @@ for (const [i, safra] of criadas.entries()) {
   });
 }
 
+// Equipe, máquinas e serviços inventados, na safra aberta. Datas em torno de hoje.
+const emDias = (n: number) => new Date(new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10));
+const aberta = criadas.at(-1)!;
+const trator = await db.maquina.create({
+  data: {
+    propriedadeId: propriedade.id, nome: 'Trator 01', tipo: 'TRATOR', marca: 'Marca Fictícia', ano: 2021, horimetro: 1510,
+    consumoMedio: 7, precoCombustivel: 6, manutencaoHora: 14, lubrificanteHora: 3, pecasHora: 6, valorAquisicao: 220000,
+    valorResidual: 70000, vidaUtilHoras: 12000, horimetroManutencao: 1200, ultimaManutencao: emDias(-120), intervaloManutencaoHoras: 250,
+  },
+});
+await db.maquina.create({ data: { propriedadeId: propriedade.id, nome: 'Pulverizador', tipo: 'PULVERIZADOR' } });
+
+const operador = usuarios.find((u) => u.perfil === 'OPERADOR')!;
+const pessoas = [];
+for (const [i, [nome, contratacao, modalidade, valor]] of ([
+  ['João', 'HORISTA', 'HORA', 25],
+  ['Pedro', 'DIARISTA', 'DIARIA', 130],
+  ['Carlos', 'MENSALISTA', 'MENSAL', 2800],
+] as const).entries()) {
+  pessoas.push(
+    await db.funcionario.create({
+      data: {
+        propriedadeId: propriedade.id, nome, funcao: 'Tratorista', contratacao, usuarioId: i === 0 ? operador.id : null,
+        remuneracoes: { create: { modalidade, valor, vigenteDe: new Date('2025-01-01') } },
+      },
+    }),
+  );
+}
+for (const [i, indice] of [[0, 0], [1, 0], [2, 1], [3, 2]].map(([t, p]) => [t!, p!])) {
+  await db.atribuicao.create({
+    data: { talhaoId: talhoes[i!]!.talhao.id, funcionarioId: pessoas[indice!]!.id, inicio: new Date('2026-09-01') },
+  });
+}
+
+const servicos = [
+  { nome: 'Roçagem das entrelinhas', tipo: 'ROCAGEM', t: 0, p: 0, quando: -20, status: 'CONCLUIDA' },
+  { nome: 'Adubação de cobertura', tipo: 'ADUBACAO', t: 1, p: 0, quando: -4, status: 'PENDENTE' },
+  { nome: 'Pulverização contra ferrugem', tipo: 'PULVERIZACAO', t: 2, p: 1, quando: 0, status: 'EM_ANDAMENTO' },
+  { nome: 'Desbrota', tipo: 'DESBROTA', t: 0, p: 0, quando: 6, status: 'PENDENTE' },
+  { nome: 'Análise de solo', tipo: 'ANALISE_SOLO', t: 3, p: 2, quando: 15, status: 'PENDENTE' },
+] as const;
+for (const s of servicos) {
+  const atividade = await db.atividade.create({
+    data: {
+      propriedadeId: propriedade.id, safraId: aberta.id, talhaoId: talhoes[s.t]!.talhao.id, responsavelId: pessoas[s.p]!.id,
+      nome: s.nome, tipo: s.tipo, data: emDias(s.quando), prazo: emDias(s.quando), prioridade: 'MEDIA', status: s.status,
+      maquinaId: s.tipo === 'ANALISE_SOLO' || s.tipo === 'DESBROTA' ? null : trator.id,
+      concluidaEm: s.status === 'CONCLUIDA' ? emDias(s.quando) : null,
+      hectares: s.status === 'CONCLUIDA' ? 9 : null,
+    },
+  });
+  if (s.status !== 'CONCLUIDA') continue;
+  const dia = emDias(s.quando).toISOString().slice(0, 10);
+  const turno = { inicioEm: new Date(`${dia}T07:00:00Z`), fimEm: new Date(`${dia}T13:00:00Z`), horas: 6 };
+  const comum = { safraId: aberta.id, talhaoId: atividade.talhaoId, atividadeId: atividade.id, funcionarioId: pessoas[s.p]!.id };
+  await db.apontamento.create({
+    data: { ...comum, ...turno, maquinaId: trator.id, modalidade: 'HORA', valorUnitario: 25, total: 150 },
+  });
+  await db.usoMaquina.create({
+    data: { ...comum, ...turno, maquinaId: trator.id, area: 9, combustivel: 42, precoLitro: 6, horimetroInicial: 1504, horimetroFinal: 1510 },
+  });
+}
+
 console.log(`Demonstração criada. Contas: ${contas.map((c) => c.email).join(', ')}. Senha: valor de DEMO_SENHA no .env.`);
 await db.$disconnect();

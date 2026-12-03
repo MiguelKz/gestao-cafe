@@ -26,17 +26,18 @@ enum SituacaoTalhao {
 }
 
 model Usuario {
-  id           String       @id @default(uuid())
+  id           String        @id @default(uuid())
   nome         String
-  email        String       @unique
+  email        String        @unique
   senhaHash    String
   telefone     String?
-  demonstracao Boolean      @default(false)
-  criadoEm     DateTime     @default(now())
+  demonstracao Boolean       @default(false)
+  criadoEm     DateTime      @default(now())
   sessoes      Sessao[]
   tokens       TokenSenha[]
   membros      Membro[]
   auditorias   Auditoria[]
+  funcionarios Funcionario[]
 }
 
 model Sessao {
@@ -61,31 +62,34 @@ model TokenSenha {
 }
 
 model Propriedade {
-  id               String      @id @default(uuid())
+  id               String        @id @default(uuid())
   nome             String
   nomeProprietario String
   municipio        String
   uf               String
   latitude         Float?
   longitude        Float?
-  areaTotal        Decimal     @db.Decimal(13, 4)
-  areaCafe         Decimal     @db.Decimal(13, 4)
+  areaTotal        Decimal       @db.Decimal(13, 4)
+  areaCafe         Decimal       @db.Decimal(13, 4)
   pesInformados    Int?
   caracteristicas  String?
   observacoes      String?
-  fuso             String      @default("America/Sao_Paulo")
-  demonstracao     Boolean     @default(false)
+  fuso             String        @default("America/Sao_Paulo")
+  demonstracao     Boolean       @default(false)
   amortizacaoAnos  Int?
   despesas         Despesa[]
   vendas           Venda[]
   anexos           Anexo[]
   arquivadaEm      DateTime?
-  criadaEm         DateTime    @default(now())
+  criadaEm         DateTime      @default(now())
   membros          Membro[]
   convites         Convite[]
   talhoes          Talhao[]
   safras           Safra[]
   auditorias       Auditoria[]
+  funcionarios     Funcionario[]
+  maquinas         Maquina[]
+  atividades       Atividade[]
 }
 
 model Membro {
@@ -134,6 +138,10 @@ model Talhao {
   despesas           Despesa[]
   rateios            RateioDespesa[]
   colheitas          Colheita[]
+  atribuicoes        Atribuicao[]
+  atividades         Atividade[]
+  apontamentos       Apontamento[]
+  usos               UsoMaquina[]
 
   @@unique([propriedadeId, codigo])
 }
@@ -154,6 +162,10 @@ model Safra {
   vendas              Venda[]
   observacoes         String?
   talhoes             SafraTalhao[]
+  atividades          Atividade[]
+  apontamentos        Apontamento[]
+  usos                UsoMaquina[]
+  pagamentos          Pagamento[]
 
   @@unique([propriedadeId, nome])
 }
@@ -218,6 +230,12 @@ model Despesa {
   criadaEm       DateTime        @default(now())
   rateio         RateioDespesa[]
   anexos         Anexo[]
+  atividadeId    String?
+  atividade      Atividade?      @relation(fields: [atividadeId], references: [id], onDelete: SetNull)
+  /// Preenchido quando a despesa foi gerada pelo sistema (pagamento ou depreciação).
+  origem         String?
+  pagamentoId    String?
+  pagamentoRef   Pagamento?      @relation(fields: [pagamentoId], references: [id], onDelete: Cascade)
 
   @@index([safraId])
   @@index([propriedadeId])
@@ -288,4 +306,199 @@ model Anexo {
   tipo          String
   tamanho       Int
   criadoEm      DateTime    @default(now())
+}
+
+model Funcionario {
+  id              String        @id @default(uuid())
+  propriedadeId   String
+  propriedade     Propriedade   @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  usuarioId       String?
+  usuario         Usuario?      @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+  nome            String
+  funcao          String
+  contratacao     String
+  dataContratacao DateTime?     @db.Date
+  observacoes     String?
+  arquivadoEm     DateTime?
+  remuneracoes    Remuneracao[]
+  atribuicoes     Atribuicao[]
+  atividades      Atividade[]
+  apontamentos    Apontamento[]
+  usos            UsoMaquina[]
+  pagamentos      Pagamento[]
+
+  @@unique([propriedadeId, usuarioId])
+}
+
+model Remuneracao {
+  id            String      @id @default(uuid())
+  funcionarioId String
+  funcionario   Funcionario @relation(fields: [funcionarioId], references: [id], onDelete: Cascade)
+  modalidade    String
+  valor         Decimal     @db.Decimal(14, 2)
+  maquinaId     String?
+  maquina       Maquina?    @relation(fields: [maquinaId], references: [id], onDelete: Cascade)
+  tipoServico   String?
+  vigenteDe     DateTime    @db.Date
+}
+
+model Atribuicao {
+  id            String      @id @default(uuid())
+  talhaoId      String
+  talhao        Talhao      @relation(fields: [talhaoId], references: [id], onDelete: Cascade)
+  funcionarioId String
+  funcionario   Funcionario @relation(fields: [funcionarioId], references: [id], onDelete: Cascade)
+  inicio        DateTime    @db.Date
+  fim           DateTime?   @db.Date
+}
+
+model Maquina {
+  id                       String        @id @default(uuid())
+  propriedadeId            String
+  propriedade              Propriedade   @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  nome                     String
+  tipo                     String
+  marca                    String?
+  modelo                   String?
+  ano                      Int?
+  horimetro                Decimal?      @db.Decimal(13, 4)
+  consumoMedio             Decimal?      @db.Decimal(13, 4)
+  precoCombustivel         Decimal?      @db.Decimal(14, 2)
+  manutencaoHora           Decimal?      @db.Decimal(14, 2)
+  lubrificanteHora         Decimal?      @db.Decimal(14, 2)
+  pecasHora                Decimal?      @db.Decimal(14, 2)
+  valorAquisicao           Decimal?      @db.Decimal(14, 2)
+  valorResidual            Decimal?      @db.Decimal(14, 2)
+  vidaUtilHoras            Int?
+  ultimaManutencao         DateTime?     @db.Date
+  horimetroManutencao      Decimal?      @db.Decimal(13, 4)
+  intervaloManutencaoHoras Int?
+  intervaloManutencaoDias  Int?
+  arquivadaEm              DateTime?
+  remuneracoes             Remuneracao[]
+  atividades               Atividade[]
+  apontamentos             Apontamento[]
+  usos                     UsoMaquina[]  @relation("maquina")
+  usosComoImplemento       UsoMaquina[]  @relation("implemento")
+}
+
+model Atividade {
+  id            String             @id @default(uuid())
+  propriedadeId String
+  propriedade   Propriedade        @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  safraId       String
+  safra         Safra              @relation(fields: [safraId], references: [id], onDelete: Cascade)
+  talhaoId      String?
+  talhao        Talhao?            @relation(fields: [talhaoId], references: [id], onDelete: Cascade)
+  nome          String
+  descricao     String?
+  tipo          String
+  data          DateTime           @db.Date
+  horario       String?
+  prazo         DateTime           @db.Date
+  prioridade    String
+  status        String             @default("PENDENTE")
+  motivo        String?
+  responsavelId String?
+  responsavel   Funcionario?       @relation(fields: [responsavelId], references: [id], onDelete: SetNull)
+  maquinaId     String?
+  maquina       Maquina?           @relation(fields: [maquinaId], references: [id], onDelete: SetNull)
+  custoPrevisto Decimal?           @db.Decimal(14, 2)
+  observacoes   String?
+  conclusao     String?
+  concluidaEm   DateTime?          @db.Date
+  hectares      Decimal?           @db.Decimal(13, 4)
+  criadaEm      DateTime           @default(now())
+  produtos      ProdutoAtividade[]
+  apontamentos  Apontamento[]
+  usos          UsoMaquina[]
+  despesas      Despesa[]
+
+  @@index([safraId])
+  @@index([propriedadeId, data])
+}
+
+model ProdutoAtividade {
+  id             String    @id @default(uuid())
+  atividadeId    String
+  atividade      Atividade @relation(fields: [atividadeId], references: [id], onDelete: Cascade)
+  nome           String
+  quantidade     Decimal?  @db.Decimal(13, 4)
+  unidade        String?
+  dose           String?
+  carenciaDias   Int?
+  reentradaHoras Int?
+}
+
+model Apontamento {
+  id            String      @id @default(uuid())
+  safraId       String
+  safra         Safra       @relation(fields: [safraId], references: [id], onDelete: Cascade)
+  funcionarioId String
+  funcionario   Funcionario @relation(fields: [funcionarioId], references: [id], onDelete: Cascade)
+  talhaoId      String?
+  talhao        Talhao?     @relation(fields: [talhaoId], references: [id], onDelete: Cascade)
+  atividadeId   String?
+  atividade     Atividade?  @relation(fields: [atividadeId], references: [id], onDelete: SetNull)
+  maquinaId     String?
+  maquina       Maquina?    @relation(fields: [maquinaId], references: [id], onDelete: SetNull)
+  inicioEm      DateTime
+  fimEm         DateTime
+  horas         Decimal     @db.Decimal(9, 4)
+  modalidade    String
+  valorUnitario Decimal?    @db.Decimal(14, 2)
+  adicionais    Decimal     @default(0) @db.Decimal(14, 2)
+  total         Decimal?    @db.Decimal(14, 2)
+  observacoes   String?
+  pagamentoId   String?
+  pagamento     Pagamento?  @relation(fields: [pagamentoId], references: [id], onDelete: SetNull)
+  canceladoEm   DateTime?
+
+  @@index([safraId])
+  @@index([funcionarioId, inicioEm])
+}
+
+model Pagamento {
+  id            String        @id @default(uuid())
+  safraId       String
+  safra         Safra         @relation(fields: [safraId], references: [id], onDelete: Cascade)
+  funcionarioId String
+  funcionario   Funcionario   @relation(fields: [funcionarioId], references: [id], onDelete: Cascade)
+  data          DateTime      @db.Date
+  de            DateTime      @db.Date
+  ate           DateTime      @db.Date
+  total         Decimal       @db.Decimal(14, 2)
+  observacoes   String?
+  canceladoEm   DateTime?
+  apontamentos  Apontamento[]
+  despesas      Despesa[]
+}
+
+model UsoMaquina {
+  id               String       @id @default(uuid())
+  safraId          String
+  safra            Safra        @relation(fields: [safraId], references: [id], onDelete: Cascade)
+  maquinaId        String
+  maquina          Maquina      @relation("maquina", fields: [maquinaId], references: [id], onDelete: Cascade)
+  implementoId     String?
+  implemento       Maquina?     @relation("implemento", fields: [implementoId], references: [id], onDelete: SetNull)
+  funcionarioId    String?
+  funcionario      Funcionario? @relation(fields: [funcionarioId], references: [id], onDelete: SetNull)
+  talhaoId         String?
+  talhao           Talhao?      @relation(fields: [talhaoId], references: [id], onDelete: Cascade)
+  atividadeId      String?
+  atividade        Atividade?   @relation(fields: [atividadeId], references: [id], onDelete: SetNull)
+  inicioEm         DateTime
+  fimEm            DateTime
+  horas            Decimal      @db.Decimal(9, 4)
+  horimetroInicial Decimal?     @db.Decimal(13, 4)
+  horimetroFinal   Decimal?     @db.Decimal(13, 4)
+  area             Decimal?     @db.Decimal(13, 4)
+  combustivel      Decimal?     @db.Decimal(13, 4)
+  precoLitro       Decimal?     @db.Decimal(14, 2)
+  observacoes      String?
+  canceladoEm      DateTime?
+
+  @@index([safraId])
+  @@index([maquinaId, inicioEm])
 }

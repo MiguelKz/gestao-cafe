@@ -3,7 +3,8 @@ import type { Transacao } from './db';
 interface Registro {
   propriedadeId: string;
   usuarioId: string;
-  entidade: 'propriedade' | 'talhao' | 'safra' | 'safraTalhao' | 'membro' | 'convite' | 'despesa' | 'colheita' | 'venda' | 'anexo';
+  entidade: 'propriedade' | 'talhao' | 'safra' | 'safraTalhao' | 'membro' | 'convite' | 'despesa' | 'colheita' | 'venda' | 'anexo'
+    | 'funcionario' | 'remuneracao' | 'atribuicao' | 'apontamento' | 'pagamento' | 'maquina' | 'uso' | 'atividade';
   registroId: string;
   acao: 'criar' | 'editar' | 'arquivar' | 'restaurar' | 'excluir' | 'encerrar' | 'reabrir' | 'aceitar' | 'cancelar' | 'pagar' | 'receber';
   antes?: object | null;

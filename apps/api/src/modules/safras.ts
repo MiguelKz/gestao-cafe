@@ -153,8 +153,11 @@ export function rotasSafras() {
         (await tx.colheita.count({ where: { ...filtro, talhaoId: antes.talhaoId } })) +
         (await tx.despesa.count({
           where: { ...filtro, OR: [{ talhaoId: antes.talhaoId }, { rateio: { some: { talhaoId: antes.talhaoId } } }] },
-        }));
-      if (comMovimento) throw new ErroApp(409, 'Este talhão tem colheita ou despesa nesta safra e não pode ser retirado.');
+        })) +
+        (await tx.atividade.count({ where: { safraId: safra.id, talhaoId: antes.talhaoId, status: { not: 'CANCELADA' } } })) +
+        (await tx.apontamento.count({ where: { safraId: safra.id, talhaoId: antes.talhaoId, canceladoEm: null } })) +
+        (await tx.usoMaquina.count({ where: { safraId: safra.id, talhaoId: antes.talhaoId, canceladoEm: null } }));
+      if (comMovimento) throw new ErroApp(409, 'Este talhão tem lançamentos ou atividades nesta safra e não pode ser retirado.');
       await tx.safraTalhao.delete({ where: { id: antes.id } });
       await auditar(tx, {
         propriedadeId: safra.propriedadeId, usuarioId: req.usuarioId, entidade: 'safraTalhao', registroId: antes.id,

@@ -18,21 +18,31 @@ export default function LayoutPropriedade({ children }: { children: ReactNode })
   // Esconder o botão é só conforto: quem decide a permissão é o backend.
   const permitido = (acao: Acao) =>
     pode(propriedade.perfil, propriedade.permissoes, acao) &&
-    !(propriedade.arquivadaEm && ['editar_lavoura', 'encerrar_safra', 'editar_financeiro'].includes(acao));
+    !(propriedade.arquivadaEm && ['editar_lavoura', 'encerrar_safra', 'editar_financeiro', 'editar_operacao'].includes(acao));
 
   const base = `/propriedades/${id}`;
   const abas = [
-    { href: base, rotulo: 'Visão geral', acao: 'ver_propriedade' },
-    { href: `${base}/painel`, rotulo: 'Custo por saca', acao: 'ver_financeiro' },
-    { href: `${base}/despesas`, rotulo: 'Despesas', acao: 'ver_financeiro' },
-    { href: `${base}/producao`, rotulo: 'Produção', acao: 'ver_lavoura' },
-    { href: `${base}/vendas`, rotulo: 'Vendas', acao: 'ver_financeiro' },
-    { href: `${base}/caixa`, rotulo: 'Caixa', acao: 'ver_financeiro' },
-    { href: `${base}/talhoes`, rotulo: 'Talhões', acao: 'ver_lavoura' },
-    { href: `${base}/safras`, rotulo: 'Safras', acao: 'ver_lavoura' },
-    { href: `${base}/equipe`, rotulo: 'Equipe', acao: 'gerir_equipe' },
-    { href: `${base}/historico`, rotulo: 'Histórico', acao: 'ver_historico' },
+    { grupo: 'Fazenda', href: base, rotulo: 'Visão geral', acao: 'ver_propriedade' },
+    { grupo: 'Fazenda', href: `${base}/talhoes`, rotulo: 'Talhões', acao: 'ver_lavoura' },
+    { grupo: 'Fazenda', href: `${base}/safras`, rotulo: 'Safras', acao: 'ver_lavoura' },
+    { grupo: 'Fazenda', href: `${base}/producao`, rotulo: 'Produção', acao: 'ver_lavoura' },
+    { grupo: 'Operação', href: `${base}/minhas`, rotulo: 'Minhas atividades', acao: 'campo' },
+    { grupo: 'Operação', href: `${base}/atividades`, rotulo: 'Calendário', acao: 'ver_operacao' },
+    { grupo: 'Operação', href: `${base}/funcionarios`, rotulo: 'Funcionários', acao: 'ver_operacao' },
+    { grupo: 'Operação', href: `${base}/horas`, rotulo: 'Horas', acao: 'ver_operacao' },
+    { grupo: 'Operação', href: `${base}/maquinas`, rotulo: 'Máquinas', acao: 'ver_operacao' },
+    { grupo: 'Financeiro', href: `${base}/painel`, rotulo: 'Custo por saca', acao: 'ver_financeiro' },
+    { grupo: 'Financeiro', href: `${base}/despesas`, rotulo: 'Despesas', acao: 'ver_financeiro' },
+    { grupo: 'Financeiro', href: `${base}/vendas`, rotulo: 'Vendas', acao: 'ver_financeiro' },
+    { grupo: 'Financeiro', href: `${base}/caixa`, rotulo: 'Caixa', acao: 'ver_financeiro' },
+    { grupo: 'Conta', href: `${base}/equipe`, rotulo: 'Acessos', acao: 'gerir_equipe' },
+    { grupo: 'Conta', href: `${base}/historico`, rotulo: 'Histórico', acao: 'ver_historico' },
   ] as const;
+  // "Minhas atividades" é a área de quem executa; o proprietário usa o calendário.
+  const visiveis = abas.filter(
+    (a) => pode(propriedade.perfil, propriedade.permissoes, a.acao) && !(a.acao === 'campo' && propriedade.perfil === 'PROPRIETARIO'),
+  );
+  const grupos = [...new Set(visiveis.map((a) => a.grupo))];
   const ativa = (href: string) => (href === base ? caminho === base : caminho.startsWith(href));
 
   return (
@@ -41,16 +51,21 @@ export default function LayoutPropriedade({ children }: { children: ReactNode })
         <h1 className="text-2xl font-bold text-mata">{propriedade.nome}</h1>
         <p className="text-sm text-gray-600">{propriedade.municipio} – {propriedade.uf}</p>
       </div>
-      <nav className="flex gap-1 overflow-x-auto border-b border-linha">
-        {abas.filter((a) => pode(propriedade.perfil, propriedade.permissoes, a.acao)).map((aba) => (
-          <Link
-            key={aba.href}
-            href={aba.href}
-            aria-current={ativa(aba.href) ? 'page' : undefined}
-            className="whitespace-nowrap border-b-4 border-transparent px-3 py-2 aria-[current=page]:border-folha aria-[current=page]:font-semibold"
-          >
-            {aba.rotulo}
-          </Link>
+      <nav className="space-y-1 border-b border-linha pb-2">
+        {grupos.map((grupo) => (
+          <div key={grupo} className="flex items-center gap-1 overflow-x-auto">
+            <span className="w-20 shrink-0 text-xs font-semibold uppercase text-terra">{grupo}</span>
+            {visiveis.filter((a) => a.grupo === grupo).map((aba) => (
+              <Link
+                key={aba.href}
+                href={aba.href}
+                aria-current={ativa(aba.href) ? 'page' : undefined}
+                className="whitespace-nowrap rounded-lg px-3 py-2 text-sm hover:bg-white aria-[current=page]:bg-mata aria-[current=page]:text-white"
+              >
+                {aba.rotulo}
+              </Link>
+            ))}
+          </div>
         ))}
       </nav>
       {propriedade.arquivadaEm && <Aviso tom="info">Propriedade arquivada: somente consulta.</Aviso>}

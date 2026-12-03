@@ -14,6 +14,7 @@ type Indicadores = Omit<IndicadoresSafra, 'porTalhao'> & {
   amortizacaoAnos: number;
   porTalhao: (IndicadoresSafra['porTalhao'][number] & { nome: string })[];
   porMes: { mes: string; valor: string }[];
+  maoDeObraPendente: string;
 };
 interface Comparativo {
   mediaProdutividade: { duas: string | null; quatro: string | null };
@@ -98,6 +99,11 @@ function Painel({ safra }: { safra: SafraDetalhe }) {
       {!real && r.custoPorSaca && (
         <Aviso tom="info">
           Colheita não concluída. Até agora: {reais(r.custoRealizado)} gastos ÷ {formatarNumero(r.sacasColhidas)} sacas colhidas = {reais(r.custoPorSaca)} por saca (parcial, não é o custo final).
+        </Aviso>
+      )}
+      {Number(r.maoDeObraPendente) > 0 && (
+        <Aviso tom="info">
+          Há {reais(r.maoDeObraPendente)} em horas ainda não lançadas como despesa. Feche o pagamento em <Link className="underline" href={`/propriedades/${propriedade.id}/horas`}>Horas</Link>; até lá o custo é parcial.
         </Aviso>
       )}
       {Number(r.semRateio) > 0 && <Aviso tom="info">{reais(r.semRateio)} não puderam ser rateados entre os talhões (falta área ou produção). Estão no custo da safra.</Aviso>}

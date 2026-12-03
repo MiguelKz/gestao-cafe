@@ -32,6 +32,8 @@ const incluir = {
   despesas: { where: { canceladaEm: null }, include: { rateio: true } },
   colheitas: { where: { canceladaEm: null } },
   vendas: { where: { canceladaEm: null } },
+  // Horas com valor que ainda não viraram despesa.
+  apontamentos: { where: { canceladoEm: null, pagamentoId: null, total: { gt: 0 } } },
 } satisfies Prisma.SafraInclude;
 type SafraCompleta = Prisma.SafraGetPayload<{ include: typeof incluir }>;
 
@@ -97,7 +99,12 @@ async function calcularPropriedade(propriedadeId: string, anos: number, opcoes: 
       nivel: opcoes.nivel,
       precoInformado: opcoes.preco,
     });
-    return { safra, indicadores };
+    const pendente = safra.apontamentos.reduce((s, h) => s.plus(h.total!), new Prisma.Decimal(0));
+    if (pendente.gt(0)) {
+      indicadores.custoDefinitivo = false;
+      indicadores.resultadoDefinitivo = false;
+    }
+    return { safra, indicadores: { ...indicadores, maoDeObraPendente: pendente.toFixed(2) } };
   });
 }
 

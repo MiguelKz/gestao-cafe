@@ -20,6 +20,7 @@ function Despesas({ safra }: { safra: SafraDetalhe }) {
   const { permitido } = usePropriedade();
   const url = `/safras/${safra.id}/despesas`;
   const { dados, erro, recarregar } = useDados<Despesa[]>(url);
+  const atividades = useDados<{ id: string; nome: string }[]>(`/safras/${safra.id}/atividades`);
   const [editando, setEditando] = useState<Despesa | 'nova' | null>(null);
   const [rateio, setRateio] = useState<Record<string, string>>({});
   const [categoria, setCategoria] = useState('');
@@ -53,7 +54,10 @@ function Despesas({ safra }: { safra: SafraDetalhe }) {
         <Cartao titulo={editando === 'nova' ? 'Nova despesa' : 'Editar despesa'}>
           <Formulario
             key={editando === 'nova' ? 'nova' : editando.id}
-            campos={camposDespesa(talhoes)}
+            campos={[
+              ...camposDespesa(talhoes),
+              { nome: 'atividadeId', rotulo: 'Atividade (opcional)', tipo: 'selecao', opcoes: (atividades.dados ?? []).map((a) => [a.id, a.nome] as const), ajuda: 'Para produtos e terceiros. Mão de obra e diesel já entram pelas horas e pelo uso' },
+            ]}
             inicial={editando === 'nova' ? { data: hoje() } : { ...editando }}
             cancelar={() => setEditando(null)}
             extra={(v) => v.criterio === 'MANUAL' && !v.talhaoId && (
@@ -124,7 +128,8 @@ function Despesas({ safra }: { safra: SafraDetalhe }) {
                   <Anexos url={`/despesas/${d.id}/anexos`} anexos={d.anexos} podeEnviar={permitido('editar_financeiro')} podeExcluir={podeLancar} aoMudar={recarregar} />
                 </td>
                 <td>
-                  {podeLancar && (
+                  {d.origem && <span className="text-xs text-gray-500">{d.origem === 'PAGAMENTO' ? 'Gerada pelo pagamento' : 'Gerada pelas máquinas'}</span>}
+                  {podeLancar && !d.origem && (
                     <div className="flex gap-2">
                       <Botao tipo="secundario" onClick={() => abrir(d)}>Editar</Botao>
                       <Botao tipo="perigo" onClick={() => confirm(`Cancelar a despesa “${d.descricao}”? Ela sai dos cálculos e fica no histórico.`) && executar(() => api(`/despesas/${d.id}`, 'DELETE'))}>
