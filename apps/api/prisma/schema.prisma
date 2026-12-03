@@ -1,0 +1,180 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Perfil {
+  PROPRIETARIO
+  GERENTE
+  OPERADOR
+}
+
+enum StatusSafra {
+  PLANEJADA
+  ABERTA
+  ENCERRADA
+}
+
+enum SituacaoTalhao {
+  FORMACAO
+  PRODUCAO
+  RECEPA
+}
+
+model Usuario {
+  id           String       @id @default(uuid())
+  nome         String
+  email        String       @unique
+  senhaHash    String
+  telefone     String?
+  demonstracao Boolean      @default(false)
+  criadoEm     DateTime     @default(now())
+  sessoes      Sessao[]
+  tokens       TokenSenha[]
+  membros      Membro[]
+  auditorias   Auditoria[]
+}
+
+model Sessao {
+  id         String    @id @default(uuid())
+  usuarioId  String
+  usuario    Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  expiraEm   DateTime
+  revogadaEm DateTime?
+  criadaEm   DateTime  @default(now())
+
+  @@index([usuarioId])
+}
+
+model TokenSenha {
+  id        String    @id @default(uuid())
+  usuarioId String
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiraEm  DateTime
+  usadoEm   DateTime?
+}
+
+model Propriedade {
+  id               String      @id @default(uuid())
+  nome             String
+  nomeProprietario String
+  municipio        String
+  uf               String
+  latitude         Float?
+  longitude        Float?
+  areaTotal        Decimal     @db.Decimal(13, 4)
+  areaCafe         Decimal     @db.Decimal(13, 4)
+  pesInformados    Int?
+  caracteristicas  String?
+  observacoes      String?
+  fuso             String      @default("America/Sao_Paulo")
+  demonstracao     Boolean     @default(false)
+  arquivadaEm      DateTime?
+  criadaEm         DateTime    @default(now())
+  membros          Membro[]
+  convites         Convite[]
+  talhoes          Talhao[]
+  safras           Safra[]
+  auditorias       Auditoria[]
+}
+
+model Membro {
+  id            String      @id @default(uuid())
+  usuarioId     String
+  usuario       Usuario     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  propriedadeId String
+  propriedade   Propriedade @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  perfil        Perfil
+  permissoes    String[]    @default([])
+
+  @@unique([usuarioId, propriedadeId])
+}
+
+model Convite {
+  id            String      @id @default(uuid())
+  propriedadeId String
+  propriedade   Propriedade @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  email         String
+  perfil        Perfil
+  permissoes    String[]    @default([])
+  tokenHash     String      @unique
+  expiraEm      DateTime
+  aceitoEm      DateTime?
+  canceladoEm   DateTime?
+  criadoEm      DateTime    @default(now())
+}
+
+model Talhao {
+  id                 String       @id @default(uuid())
+  propriedadeId      String
+  propriedade        Propriedade  @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  nome               String
+  codigo             String
+  area               Decimal      @db.Decimal(13, 4)
+  variedade          String
+  pes                Int?
+  espacamentoLinhas  Decimal?     @db.Decimal(13, 4)
+  espacamentoPlantas Decimal?     @db.Decimal(13, 4)
+  anoPlantio         Int?
+  sistemaCultivo     String?
+  irrigacao          String?
+  observacoes        String?
+  arquivadoEm        DateTime?
+  safras             SafraTalhao[]
+
+  @@unique([propriedadeId, codigo])
+}
+
+model Safra {
+  id             String        @id @default(uuid())
+  propriedadeId  String
+  propriedade    Propriedade   @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  nome           String
+  inicio         DateTime      @db.Date
+  fim            DateTime      @db.Date
+  inicioColheita DateTime?     @db.Date
+  fimColheita    DateTime?     @db.Date
+  status         StatusSafra   @default(PLANEJADA)
+  observacoes    String?
+  talhoes        SafraTalhao[]
+
+  @@unique([propriedadeId, nome])
+}
+
+model SafraTalhao {
+  id              String         @id @default(uuid())
+  safraId         String
+  safra           Safra          @relation(fields: [safraId], references: [id], onDelete: Cascade)
+  talhaoId        String
+  talhao          Talhao         @relation(fields: [talhaoId], references: [id], onDelete: Cascade)
+  area            Decimal        @db.Decimal(13, 4)
+  variedade       String
+  pes             Int?
+  situacao        SituacaoTalhao
+  estimativaSacas Decimal?       @db.Decimal(13, 4)
+
+  @@unique([safraId, talhaoId])
+}
+
+model Auditoria {
+  id            String      @id @default(uuid())
+  propriedadeId String
+  propriedade   Propriedade @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  usuarioId     String
+  usuario       Usuario     @relation(fields: [usuarioId], references: [id])
+  entidade      String
+  registroId    String
+  acao          String
+  antes         Json?
+  depois        Json?
+  motivo        String?
+  criadaEm      DateTime    @default(now())
+
+  @@index([propriedadeId, criadaEm])
+}

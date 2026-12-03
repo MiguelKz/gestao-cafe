@@ -1,0 +1,23 @@
+name: gestao-cafe
+services:
+  banco:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: cafe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?rode npm run preparar}
+      POSTGRES_DB: cafe
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cafe -d cafe"]
+      interval: 3s
+      retries: 20
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:1035:1025"
+      - "127.0.0.1:8035:8025"
+volumes:
+  dados:

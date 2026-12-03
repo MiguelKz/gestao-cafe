@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-mata: #1d4a33;
+  --color-mata-escura: #143424;
+  --color-folha: #4c8c3f;
+  --color-terra: #8a5a3b;
+  --color-areia: #f6f3ec;
+  --color-linha: #ddd6c8;
+}
+
+body {
+  background: var(--color-areia);
+  color: #1f2420;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-folha);
+  outline-offset: 2px;
+}

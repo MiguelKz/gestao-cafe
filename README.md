@@ -3,6 +3,73 @@
 Sistema de gestão para produtores de café arábica.
 
 - [Especificação](docs/especificacao.md)
-- [Plano da Fase 1](docs/plano-fase-1.md) — aguardando aprovação
+- [Plano e decisões da Fase 1](docs/plano-fase-1.md)
 
-Ainda não há código.
+**Situação:** Fase 1 (base) implementada — contas, permissões, propriedades, talhões, safras e histórico de alterações.
+Custos, vendas, painel, funcionários, máquinas, atividades, mapa, cotações e relatórios são das fases seguintes.
+
+## Requisitos
+
+- Node.js 24
+- Docker (com Docker Compose)
+
+## Como rodar
+
+```bash
+npm install
+npm run preparar            # cria o .env com segredos aleatórios
+docker compose up -d --wait # PostgreSQL/PostGIS e Mailpit
+npm run banco:migrar
+npm run banco:demo          # opcional: dados fictícios
+npm run dev
+```
+
+| Serviço | Endereço |
+|---|---|
+| Aplicação | http://localhost:3100 |
+| API (saúde) | http://localhost:4100/health |
+| E-mails enviados em desenvolvimento (Mailpit) | http://localhost:8035 |
+| PostgreSQL | 127.0.0.1:5440 |
+
+## Demonstração
+
+`npm run banco:demo` cria as contas `demo@exemplo.test` (proprietário), `gerente.demo@exemplo.test`
+e `joao.demo@exemplo.test` (operador). A senha é o valor de `DEMO_SENHA` no seu `.env`.
+Rodar de novo recria apenas os dados de demonstração. **Não rode em produção.**
+
+## Testes
+
+```bash
+npm test          # cálculos, permissões, autenticação e isolamento entre contas
+npm run typecheck
+```
+
+Os testes de integração usam o banco `cafe_teste`, apagado a cada execução.
+
+## Variáveis de ambiente
+
+| Variável | Uso |
+|---|---|
+| `DATABASE_URL` | Conexão com o PostgreSQL |
+| `JWT_SECRET` | Assinatura dos tokens de acesso (32 caracteres ou mais) |
+| `WEB_URL` | Endereço da aplicação; usado nos links de e-mail e na verificação de origem |
+| `API_PORT`, `API_HOST` | Onde a API escuta (padrão `127.0.0.1:4100`) |
+| `API_URL` | Endereço da API visto pelo Next.js (definir antes do `npm run build`) |
+| `SMTP_URL`, `EMAIL_REMETENTE` | Envio de e-mail |
+| `POSTGRES_PASSWORD` | Senha do banco no Docker Compose |
+| `DEMO_SENHA` | Senha das contas de demonstração |
+
+## Segurança
+
+- Sessão em cookies `httpOnly` e `SameSite=Strict`: acesso de 15 minutos e renovação rotativa.
+- Senhas com bcrypt; tokens de sessão, senha e convite guardados só como hash.
+- Toda consulta de propriedade passa por `apps/api/src/shared/acesso.ts`.
+
+## Antes de ir para produção
+
+Ainda não há: configuração de implantação, HTTPS, backup automático com restauração testada,
+confirmação de e-mail no cadastro, exportação e exclusão de dados (LGPD) nem testes de ponta a ponta.
+Em produção, use `NODE_ENV=production` (cookies somente em HTTPS).
+
+O `npm audit` aponta um alerta alto na biblioteca `effect`, usada pela ferramenta de linha de comando
+do Prisma; reavalie ao atualizar o Prisma.

@@ -1,0 +1,97 @@
+import type { Request, RequestHandler, Response } from 'express';
+import jwt from 'jsonwebtoken';
+import { config } from './config';
+import { db } from './db';
+import { ErroApp } from './erros';
+import { hashToken, novoToken } from './tokens';
+
+const MINUTOS_ACESSO = 15;
+const DIAS_SESSAO = 30;
+const CAMINHO_RENOVACAO = '/api/auth';
+const opcoesCookie = { httpOnly: true, sameSite: 'strict' as const, secure: config.producao };
+
+declare global {
+  namespace Express {
+    interface Request {
+      usuarioId: string;
+      sessaoId: string;
+    }
+  }
+}
+
+const validade = () => new Date(Date.now() + DIAS_SESSAO * 86_400_000);
+
+function gravarCookies(res: Response, usuarioId: string, sessaoId: string, renovacao: string) {
+  const acesso = jwt.sign({ sid: sessaoId }, config.jwtSecret, {
+    subject: usuarioId,
+    expiresIn: `${MINUTOS_ACESSO}m`,
+    algorithm: 'HS256',
+  });
+  res.cookie('acesso', acesso, { ...opcoesCookie, path: '/', maxAge: MINUTOS_ACESSO * 60_000 });
+  res.cookie('renovacao', renovacao, {
+    ...opcoesCookie,
+    path: CAMINHO_RENOVACAO,
+    maxAge: DIAS_SESSAO * 86_400_000,
+  });
+}
+
+export async function abrirSessao(res: Response, usuarioId: string) {
+  const renovacao = novoToken();
+  const sessao = await db.sessao.create({
+    data: { usuarioId, tokenHash: hashToken(renovacao), expiraEm: validade() },
+  });
+  gravarCookies(res, usuarioId, sessao.id, renovacao);
+}
+
+/** Troca o token de renovação a cada uso. O token antigo deixa de valer. */
+export async function renovarSessao(req: Request, res: Response) {
+  const falha = new ErroApp(401, 'Sessão expirada. Entre novamente.');
+  const atual: string | undefined = req.cookies?.renovacao;
+  if (!atual) throw falha;
+  const sessao = await db.sessao.findUnique({ where: { tokenHash: hashToken(atual) } });
+  if (!sessao || sessao.revogadaEm || sessao.expiraEm < new Date()) throw falha;
+  const proximo = novoToken();
+  const { count } = await db.sessao.updateMany({
+    where: { id: sessao.id, tokenHash: sessao.tokenHash, revogadaEm: null },
+    data: { tokenHash: hashToken(proximo), expiraEm: validade() },
+  });
+  if (count !== 1) throw falha;
+  gravarCookies(res, sessao.usuarioId, sessao.id, proximo);
+}
+
+export async function encerrarSessao(req: Request, res: Response) {
+  const token: string | undefined = req.cookies?.renovacao;
+  if (token) {
+    await db.sessao.updateMany({ where: { tokenHash: hashToken(token) }, data: { revogadaEm: new Date() } });
+  }
+  res.clearCookie('acesso', { ...opcoesCookie, path: '/' });
+  res.clearCookie('renovacao', { ...opcoesCookie, path: CAMINHO_RENOVACAO });
+}
+
+export const exigirLogin: RequestHandler = async (req, _res, next) => {
+  const falha = new ErroApp(401, 'Entre na sua conta para continuar.');
+  let dados: jwt.JwtPayload;
+  try {
+    dados = jwt.verify(req.cookies?.acesso ?? '', config.jwtSecret, { algorithms: ['HS256'] }) as jwt.JwtPayload;
+  } catch {
+    throw falha;
+  }
+  const sessao = await db.sessao.findUnique({ where: { id: String(dados.sid) } });
+  if (!sessao || sessao.revogadaEm || sessao.usuarioId !== dados.sub) throw falha;
+  req.usuarioId = sessao.usuarioId;
+  req.sessaoId = sessao.id;
+  next();
+};
+
+/**
+ * Proteção contra CSRF, além do cookie SameSite=Strict: alterações exigem um cabeçalho
+ * que um formulário de outro site não consegue enviar e, se houver Origin, o da própria aplicação.
+ */
+export const protegerCsrf: RequestHandler = (req, _res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  const origem = req.get('origin');
+  if (req.get('x-requisicao') !== 'web' || (origem && origem !== config.webUrl)) {
+    throw new ErroApp(403, 'Requisição recusada.');
+  }
+  next();
+};

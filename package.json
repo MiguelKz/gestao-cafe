@@ -1,0 +1,23 @@
+{
+  "name": "gestao-cafe",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "preparar": "node scripts/preparar-ambiente.mjs",
+    "banco:migrar": "npm run migrar -w apps/api",
+    "banco:demo": "npm run demo -w apps/api",
+    "dev": "concurrently -n api,web \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
+    "build": "npm run build -w apps/web",
+    "test": "npm test -w packages/shared && npm test -w apps/api",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "typescript": "~5.9",
+    "vitest": "^5.1.2"
+  }
+}

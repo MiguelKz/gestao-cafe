@@ -1,6 +1,6 @@
 # Plano — modelo de dados, estrutura e Fase 1
 
-Status: **aguardando aprovação**. Nenhum código foi escrito.
+Status: **aprovado** e implementado.
 
 ## 1. Lacunas e contradições do prompt
 
@@ -99,8 +99,9 @@ Regras:
 
 **Fica de fora:** despesas, custos, vendas, painel, funcionários, máquinas, atividades, mapa, cotações e relatórios.
 
-## 5. Para aprovar
+## 5. Diferenças na implementação
 
-1. As nove decisões da seção 1.
-2. O modelo de dados da seção 3.1.
-3. As etapas da seção 4.
+- O `docker compose` sobe o banco e o Mailpit; a API e a aplicação sobem com `npm run dev`.
+- A produção estimada fica no talhão de cada safra, não no cadastro do talhão.
+- O operador vê só a identificação da propriedade até existirem atribuições (Fase 3).
+- Exportação e exclusão de dados (LGPD) e backup não entraram nesta fase.
