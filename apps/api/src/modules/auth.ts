@@ -19,7 +19,7 @@ import { hashToken, novoToken } from '../shared/tokens';
 const CUSTO = 12;
 // Comparado quando o e-mail não existe, para o tempo de resposta não denunciar contas.
 const HASH_FALSO = bcrypt.hashSync(novoToken(), CUSTO);
-const publico = { id: true, nome: true, email: true, telefone: true, demonstracao: true } as const;
+const publico = { id: true, nome: true, email: true, telefone: true, demonstracao: true, antecedenciaDias: true } as const;
 
 export function rotasAuth(enviar: Enviar, limite: number) {
   const rotas = Router();

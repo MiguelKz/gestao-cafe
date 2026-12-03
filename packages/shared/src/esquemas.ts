@@ -13,7 +13,7 @@ export const texto = (max = 120) => z.string().trim().min(1, 'Preencha este camp
 export const textoOpcional = (max = 2000) =>
   z.string().trim().max(max).nullish().transform((v) => v || null);
 
-const decimal = z
+export const decimal = z
   .union([z.string(), z.number()])
   .transform(String)
   .pipe(z.string().regex(/^\d{1,9}(\.\d{1,4})?$/, 'Informe um número válido, sem sinal'));
@@ -37,7 +37,11 @@ export const cadastroSchema = z.object({ nome: texto(), email, senha });
 export const loginSchema = z.object({ email, senha: z.string().min(1).max(200) });
 export const esqueciSenhaSchema = z.object({ email });
 export const redefinirSenhaSchema = z.object({ token: texto(200), senha });
-export const perfilSchema = z.object({ nome: texto(), telefone: textoOpcional(30) });
+export const perfilSchema = z.object({
+  nome: texto(),
+  telefone: textoOpcional(30),
+  antecedenciaDias: z.coerce.number().int('Use um número inteiro').min(0).max(60).nullish().transform((v) => v ?? undefined),
+});
 export const trocarSenhaSchema = z.object({ senhaAtual: z.string().min(1).max(200), senha });
 
 export const propriedadeSchema = z

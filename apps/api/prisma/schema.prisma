@@ -26,18 +26,19 @@ enum SituacaoTalhao {
 }
 
 model Usuario {
-  id           String        @id @default(uuid())
-  nome         String
-  email        String        @unique
-  senhaHash    String
-  telefone     String?
-  demonstracao Boolean       @default(false)
-  criadoEm     DateTime      @default(now())
-  sessoes      Sessao[]
-  tokens       TokenSenha[]
-  membros      Membro[]
-  auditorias   Auditoria[]
-  funcionarios Funcionario[]
+  id               String        @id @default(uuid())
+  nome             String
+  email            String        @unique
+  senhaHash        String
+  telefone         String?
+  demonstracao     Boolean       @default(false)
+  criadoEm         DateTime      @default(now())
+  sessoes          Sessao[]
+  tokens           TokenSenha[]
+  membros          Membro[]
+  auditorias       Auditoria[]
+  funcionarios     Funcionario[]
+  antecedenciaDias Int           @default(7)
 }
 
 model Sessao {
@@ -542,4 +543,26 @@ model OperacaoSincronizada {
   criadaEm  DateTime @default(now())
 
   @@id([usuarioId, id])
+}
+
+/// Cotações. escopo = "global" (fontes automáticas) ou o id da propriedade (lançamento manual).
+model Cotacao {
+  id       String   @id @default(uuid())
+  escopo   String
+  ativo    String
+  data     DateTime @db.Date
+  valor    Decimal  @db.Decimal(14, 4)
+  fonte    String
+  manual   Boolean  @default(false)
+  obtidaEm DateTime @default(now())
+
+  @@unique([escopo, ativo, data])
+}
+
+model NotificacaoLida {
+  usuarioId String
+  chave     String
+  lidaEm    DateTime @default(now())
+
+  @@id([usuarioId, chave])
 }

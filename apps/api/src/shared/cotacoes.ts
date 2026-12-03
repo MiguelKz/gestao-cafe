@@ -1,0 +1,93 @@
+/**
+ * Adaptadores de cotação. Cada fonte vira uma lista { data, valor }.
+ * Nenhum valor é inventado: se a fonte falhar, fica o último guardado, marcado pela data.
+ */
+import { db } from './db';
+
+export type BuscarJson = (url: string, cabecalhos?: Record<string, string>) => Promise<unknown>;
+
+export const buscarJsonHttp: BuscarJson = async (url, cabecalhos) => {
+  const r = await fetch(url, { headers: { accept: 'application/json', ...cabecalhos }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+};
+
+interface Fonte {
+  ativo: 'DOLAR' | 'CAFE_FISICO';
+  nome: string;
+  buscar: (buscarJson: BuscarJson) => Promise<{ data: string; valor: number }[]>;
+}
+
+const br = (d: Date) => d.toISOString().slice(0, 10).split('-').reverse().join('/');
+
+/** Banco Central, SGS série 1: dólar PTAX de venda, publicado uma vez por dia útil. */
+const ptax: Fonte = {
+  ativo: 'DOLAR',
+  nome: 'Banco Central do Brasil — PTAX venda (SGS 1)',
+  buscar: async (buscarJson) => {
+    const fim = new Date();
+    const inicio = new Date(fim.getTime() - 400 * 86_400_000);
+    const dados = await buscarJson(
+      `https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados?formato=json&dataInicial=${br(inicio)}&dataFinal=${br(fim)}`,
+    );
+    if (!Array.isArray(dados)) throw new Error('resposta inesperada');
+    return dados.map((d) => ({ data: String(d.data).split('/').reverse().join('-'), valor: Number(d.valor) }));
+  },
+};
+
+/**
+ * Café: só com um provedor que você tenha licença para usar. O endereço deve responder
+ * [{ "data": "AAAA-MM-DD", "valor": 0.00 }] em reais por saca de 60 kg.
+ */
+function cafeContratado(): Fonte | null {
+  const url = process.env.COTACAO_CAFE_URL;
+  if (!url) return null;
+  const token = process.env.COTACAO_CAFE_TOKEN;
+  return {
+    ativo: 'CAFE_FISICO',
+    nome: process.env.COTACAO_CAFE_FONTE || 'Provedor de café contratado',
+    buscar: async (buscarJson) => {
+      const dados = await buscarJson(url, token ? { authorization: `Bearer ${token}` } : undefined);
+      if (!Array.isArray(dados)) throw new Error('resposta inesperada');
+      return dados.map((d) => ({ data: String(d.data), valor: Number(d.valor) }));
+    },
+  };
+}
+
+export const cafeAutomatico = () => cafeContratado() !== null;
+
+const INTERVALO = 6 * 3_600_000;
+const tentativas = new Map<string, number>();
+export const esquecerTentativas = () => tentativas.clear();
+
+/** Atualiza no máximo a cada 6 horas. Devolve avisos quando uma fonte falha. */
+export async function atualizarCotacoes(buscarJson: BuscarJson): Promise<string[]> {
+  const avisos: string[] = [];
+  for (const fonte of [ptax, cafeContratado()]) {
+    if (!fonte) continue;
+    const ultima = await db.cotacao.findFirst({ where: { escopo: 'global', ativo: fonte.ativo }, orderBy: { obtidaEm: 'desc' } });
+    const recente = Math.max(ultima?.obtidaEm.getTime() ?? 0, tentativas.get(fonte.ativo) ?? 0);
+    if (Date.now() - recente < INTERVALO) continue;
+    tentativas.set(fonte.ativo, Date.now());
+    try {
+      const pontos = (await fonte.buscar(buscarJson)).filter(
+        (p) => /^\d{4}-\d{2}-\d{2}$/.test(p.data) && Number.isFinite(p.valor) && p.valor > 0,
+      );
+      if (!pontos.length) throw new Error('sem dados');
+      const agora = new Date();
+      await db.cotacao.createMany({
+        data: pontos.map((p) => ({ escopo: 'global', ativo: fonte.ativo, data: new Date(p.data), valor: p.valor, fonte: fonte.nome, obtidaEm: agora })),
+        skipDuplicates: true,
+      });
+      // Marca a consulta mesmo quando não há ponto novo.
+      await db.cotacao.updateMany({
+        where: { escopo: 'global', ativo: fonte.ativo, data: new Date(pontos.at(-1)!.data) },
+        data: { obtidaEm: agora },
+      });
+    } catch (erro) {
+      console.error(`Falha na cotação ${fonte.ativo}:`, (erro as Error).message);
+      avisos.push(`Não foi possível consultar ${fonte.nome}. Mostrando o último valor guardado.`);
+    }
+  }
+  return avisos;
+}

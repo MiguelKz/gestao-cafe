@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { Botao, Carregando } from '@/components/ui';
 import { api } from '@/lib/api';
 import { limparPacote } from '@/lib/campo';
@@ -11,6 +11,7 @@ import { useDados } from '@/lib/useDados';
 // O menu cresce a cada fase; só entra o que já funciona.
 const MENU = [
   { href: '/propriedades', rotulo: 'Propriedades' },
+  { href: '/notificacoes', rotulo: 'Avisos' },
   { href: '/perfil', rotulo: 'Minha conta' },
 ];
 
@@ -18,6 +19,16 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
   const caminho = usePathname();
   const rota = useRouter();
   const { dados: usuario, erro, recarregar } = useDados<Usuario>('/eu');
+  const avisos = useDados<{ lida: boolean }[]>('/notificacoes');
+  const novos = avisos.dados?.filter((a) => !a.lida).length ?? 0;
+  const atualizarAvisos = avisos.recarregar;
+  // Confere de novo ao trocar de tela e quando algo é marcado como lido.
+  useEffect(() => {
+    void atualizarAvisos();
+    const ouvir = () => void atualizarAvisos();
+    window.addEventListener('avisos-lidos', ouvir);
+    return () => window.removeEventListener('avisos-lidos', ouvir);
+  }, [caminho, atualizarAvisos]);
   if (!usuario) return <div className="p-4"><Carregando erro={erro} tentar={recarregar} /></div>;
 
   return (
@@ -33,6 +44,9 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
                 className="block rounded-lg px-3 py-2 hover:bg-mata aria-[current=page]:bg-folha"
               >
                 {item.rotulo}
+                {item.href === '/notificacoes' && novos > 0 && (
+                  <span className="ml-2 rounded-full bg-amber-300 px-2 text-xs font-bold text-amber-950" aria-label={`${novos} não lidos`}>{novos}</span>
+                )}
               </Link>
             </li>
           ))}

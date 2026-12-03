@@ -1,8 +1,9 @@
 'use client';
-import { CATEGORIAS, formatarNumero, type IndicadoresSafra, NIVEIS, numeroBrParaApi } from '@cafe/shared';
+import { CATEGORIAS, formatarData, formatarNumero, type IndicadoresSafra, NIVEIS, numeroBrParaApi, TIPOS_ATIVIDADE } from '@cafe/shared';
 import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { CORES, Grafico } from '@/components/Grafico';
+import type { Panorama } from '@/components/Mercado';
 import { usePropriedade } from '@/components/propriedade';
 import { ComSafra } from '@/components/safra';
 import { Aviso, Botao, Carregando, Cartao, Indicador, Tabela, Vazio } from '@/components/ui';
@@ -108,6 +109,7 @@ function Painel({ safra }: { safra: SafraDetalhe }) {
       )}
       {Number(r.semRateio) > 0 && <Aviso tom="info">{reais(r.semRateio)} não puderam ser rateados entre os talhões (falta área ou produção). Estão no custo da safra.</Aviso>}
       {filtros}
+      <Referencia usar={(preco) => { setPrecoDigitado(preco.replace('.', ',')); setOpcoes((o) => ({ ...o, preco })); }} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Indicador rotulo="Custo realizado" valor={reais(r.custoRealizado)} ajuda="Produção da safra, com amortização" />
@@ -166,6 +168,8 @@ function Painel({ safra }: { safra: SafraDetalhe }) {
         )}
       </Cartao>
 
+      <OndeMelhorar safraId={safra.id} />
+
       <Cartao titulo="Comparativo entre safras">
         {!comparativo.dados ? <Carregando erro={comparativo.erro} tentar={comparativo.recarregar} /> : (
           <div className="space-y-6">
@@ -198,5 +202,75 @@ function Painel({ safra }: { safra: SafraDetalhe }) {
         )}
       </Cartao>
     </>
+  );
+}
+
+function Referencia({ usar }: { usar: (preco: string) => void }) {
+  const { propriedade } = usePropriedade();
+  const { dados } = useDados<Panorama>(`/propriedades/${propriedade.id}/mercado?dias=30`);
+  const atual = dados?.cafe.atual;
+  return (
+    <Cartao titulo="Cotação de referência">
+      {!atual ? (
+        <p className="text-sm">Sem cotação do café. <Link className="underline" href={`/propriedades/${propriedade.id}/mercado`}>Lançar</Link></p>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm">
+            <strong>{reais(atual.valor)}</strong> por saca · {formatarData(atual.data)} · {atual.fonte}{dados!.cafe.desatualizada && ' · ⚠ desatualizada'}
+          </p>
+          <Botao tipo="secundario" onClick={() => usar(atual.valor)}>Comparar com este preço</Botao>
+        </div>
+      )}
+    </Cartao>
+  );
+}
+
+interface Eficiencia {
+  talhoes: { nome: string; valor: string; formacao: boolean }[];
+  atividades: { nome: string; valor: string }[];
+  maquinas: { nome: string; valor: string }[];
+  funcionarios: { nome: string; valor: string }[];
+  insumos: { categoria: keyof typeof CATEGORIAS; antes: string; agora: string; variacao: string }[];
+  comparadaCom: string | null;
+  previstoRealizado: { categoria: keyof typeof CATEGORIAS; previsto: string; realizado: string; diferenca: string }[];
+}
+
+function OndeMelhorar({ safraId }: { safraId: string }) {
+  const { dados: e, erro, recarregar } = useDados<Eficiencia>(`/safras/${safraId}/eficiencia`);
+  if (!e) return <Carregando erro={erro} tentar={recarregar} />;
+  const lista = (titulo: string, itens: { nome: string; valor: string }[]) => (
+    <div>
+      <h3 className="font-medium">{titulo}</h3>
+      {itens.length === 0 ? <p className="text-sm text-gray-600">Sem dados.</p> : (
+        <ol className="list-decimal pl-5 text-sm">{itens.map((i) => <li key={i.nome}>{i.nome}: {reais(i.valor)}</li>)}</ol>
+      )}
+    </div>
+  );
+  return (
+    <Cartao titulo="Onde melhorar">
+      <div className="grid gap-4 sm:grid-cols-2">
+        {lista('Maior custo por hectare', e.talhoes.map((t) => ({ nome: t.nome + (t.formacao ? ' (formação)' : ''), valor: t.valor })))}
+        {lista('Serviços que mais consomem', e.atividades.map((a) => ({ ...a, nome: TIPOS_ATIVIDADE[a.nome as keyof typeof TIPOS_ATIVIDADE] ?? a.nome })))}
+        {lista('Máquinas de maior custo', e.maquinas)}
+        {lista('Mão de obra por pessoa', e.funcionarios)}
+      </div>
+      {e.insumos.length > 0 && (
+        <div className="mt-4">
+          <h3 className="font-medium">Insumos que subiram em relação à safra {e.comparadaCom}</h3>
+          <ul className="text-sm">{e.insumos.map((i) => <li key={i.categoria}>{CATEGORIAS[i.categoria]}: {reais(i.antes)} → {reais(i.agora)} (+{formatarNumero(i.variacao, 1)}%)</li>)}</ul>
+          <p className="text-xs text-gray-500">Uma safra em andamento ainda não gastou tudo.</p>
+        </div>
+      )}
+      {e.previstoRealizado.length > 0 && (
+        <div className="mt-4">
+          <h3 className="mb-1 font-medium">Previsto × realizado</h3>
+          <Tabela colunas={['Categoria', 'Previsto', 'Realizado', 'Diferença']}>
+            {e.previstoRealizado.map((x) => (
+              <tr key={x.categoria}><td>{CATEGORIAS[x.categoria]}</td><td>{reais(x.previsto)}</td><td>{reais(x.realizado)}</td><td>{Number(x.diferenca) > 0 ? '⚠ acima ' : ''}{reais(x.diferenca)}</td></tr>
+            ))}
+          </Tabela>
+        </div>
+      )}
+    </Cartao>
   );
 }

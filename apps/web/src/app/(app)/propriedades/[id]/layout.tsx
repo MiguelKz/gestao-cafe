@@ -36,6 +36,9 @@ export default function LayoutPropriedade({ children }: { children: ReactNode })
     { grupo: 'Financeiro', href: `${base}/despesas`, rotulo: 'Despesas', acao: 'ver_financeiro' },
     { grupo: 'Financeiro', href: `${base}/vendas`, rotulo: 'Vendas', acao: 'ver_financeiro' },
     { grupo: 'Financeiro', href: `${base}/caixa`, rotulo: 'Caixa', acao: 'ver_financeiro' },
+    { grupo: 'Análise', href: `${base}/mercado`, rotulo: 'Café e dólar', acao: 'ver_lavoura' },
+    { grupo: 'Análise', href: `${base}/simuladores`, rotulo: 'Simuladores', acao: 'ver_financeiro' },
+    { grupo: 'Análise', href: `${base}/relatorios`, rotulo: 'Relatórios', acao: 'ver_lavoura' },
     { grupo: 'Conta', href: `${base}/equipe`, rotulo: 'Acessos', acao: 'gerir_equipe' },
     { grupo: 'Conta', href: `${base}/historico`, rotulo: 'Histórico', acao: 'ver_historico' },
   ] as const;

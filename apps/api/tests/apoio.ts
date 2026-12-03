@@ -3,11 +3,17 @@ import { criarApp } from '../src/app';
 import type { Mensagem } from '../src/shared/email';
 
 export const caixaDeSaida: Mensagem[] = [];
+export const respostasDeFora = {
+  resposta: async (_url: string): Promise<unknown> => {
+    throw new Error('sem rede nos testes');
+  },
+};
 export const app = criarApp({
   enviar: async (m) => {
     caixaDeSaida.push(m);
   },
   limiteAuth: 10_000,
+  buscarJson: async (url) => respostasDeFora.resposta(url),
 });
 
 export const tokenDoUltimoEmail = (para: string) =>

@@ -19,7 +19,7 @@ export default function Perfil() {
         <p className="mb-3 text-sm text-gray-600">E-mail: {usuario.email}</p>
         <Formulario
           inicial={{ ...usuario }}
-          campos={[{ nome: 'nome', rotulo: 'Nome', obrigatorio: true }, { nome: 'telefone', rotulo: 'Telefone' }]}
+          campos={[{ nome: 'nome', rotulo: 'Nome', obrigatorio: true }, { nome: 'telefone', rotulo: 'Telefone' }, { nome: 'antecedenciaDias', rotulo: 'Avisar com quantos dias de antecedência', tipo: 'inteiro' }]}
           enviar={async (dados) => {
             await api('/eu', 'PUT', dados);
             setMensagem('Dados salvos.');

@@ -8,3 +8,5 @@ export * from './operacao';
 export * from './esquemas-operacao';
 export * from './mapa';
 export * from './sincronizacao';
+export * from './mercado';
+export * from './simulacao';

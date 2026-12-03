@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { camposPropriedade } from '@/components/campos';
 import { Formulario } from '@/components/Formulario';
+import { CartaoCotacao, HistoricoCotacao, type Panorama } from '@/components/Mercado';
 import { usePropriedade } from '@/components/propriedade';
 import { Aviso, Botao, Carregando, Cartao, Indicador } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -45,6 +46,7 @@ export default function VisaoGeral() {
     <>
       {erro && <Aviso>{erro}</Aviso>}
       {pode(p.perfil, p.permissoes, 'ver_operacao') && <ResumoOperacao id={p.id} />}
+      <MercadoResumo id={p.id} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Indicador rotulo="Área total" valor={`${formatarNumero(p.areaTotal)} ha`} />
         <Indicador rotulo="Área de café" valor={`${formatarNumero(p.areaCafe)} ha`} />
@@ -115,5 +117,19 @@ function ResumoOperacao({ id }: { id: string }) {
         )}
       </Cartao>
     </>
+  );
+}
+
+function MercadoResumo({ id }: { id: string }) {
+  const { dados: m } = useDados<Panorama>(`/propriedades/${id}/mercado?dias=30`);
+  if (!m) return null;
+  return (
+    <Cartao titulo="Mercado" acoes={<Link className="text-mata underline" href={`/propriedades/${id}/mercado`}>Ver histórico</Link>}>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <CartaoCotacao ativo="CAFE_FISICO" resumo={m.cafe} />
+        <CartaoCotacao ativo="DOLAR" resumo={m.dolar} />
+      </div>
+      {m.cafe.historico.length > 0 && <div className="mt-4"><HistoricoCotacao ativo="CAFE_FISICO" resumo={m.cafe} dias={30} /></div>}
+    </Cartao>
   );
 }
