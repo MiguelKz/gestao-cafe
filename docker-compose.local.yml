@@ -1,0 +1,85 @@
+# Sistema inteiro no Docker, só para testar nesta máquina:
+#   docker compose -f docker-compose.local.yml up -d --build
+# Abra http://localhost:3200 e entre com demo@exemplo.test / demonstracao-local
+#
+# NÃO use em servidor: sem HTTPS, sem senha no banco (que não é exposto) e com senha de demonstração
+# conhecida. Para publicar, veja docs/producao.md.
+name: gestao-cafe-local
+
+x-app: &app
+  image: gestao-cafe:local-dev
+  build:
+    context: .
+    dockerfile: infra/Dockerfile
+
+x-ambiente: &ambiente
+  # "development": os cookies funcionam em http://localhost e o e-mail não precisa de confirmação.
+  NODE_ENV: development
+  DATABASE_URL: postgresql://cafe@banco:5432/cafe
+  WEB_URL: http://localhost:3200
+  API_HOST: 0.0.0.0
+  API_PORT: "4100"
+  SMTP_URL: smtp://email:1025
+  UPLOAD_DIR: /dados/uploads
+  DEMO_SENHA: demonstracao-local
+  DEMO_SE_NAO_EXISTIR: "sim"
+
+services:
+  banco:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: cafe
+      POSTGRES_DB: cafe
+      # Aceitável só porque o banco não publica porta: apenas os serviços deste arquivo o alcançam.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U cafe -d cafe"]
+      interval: 3s
+      retries: 40
+
+  email:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8036:8025"
+
+  # Aplica as migrações e cria a demonstração (só na primeira vez). Termina sozinho.
+  preparar:
+    <<: *app
+    command:
+      - sh
+      - -c
+      - export JWT_SECRET=$$(node -p "require('crypto').randomBytes(48).toString('hex')") && cd apps/api && npx prisma migrate deploy && npm run demo
+    environment: *ambiente
+    depends_on:
+      banco: { condition: service_healthy }
+
+  api:
+    <<: *app
+    # Segredo novo a cada partida: depois de reiniciar, é preciso entrar de novo.
+    command:
+      - sh
+      - -c
+      - export JWT_SECRET=$$(node -p "require('crypto').randomBytes(48).toString('hex')") && exec npm start --workspace apps/api
+    environment: *ambiente
+    volumes:
+      - arquivos:/dados/uploads
+    depends_on:
+      preparar: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4100/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 3s
+      retries: 40
+
+  web:
+    <<: *app
+    command: ["npm", "start", "--workspace", "apps/web"]
+    ports:
+      - "127.0.0.1:3200:3100"
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  banco:
+  arquivos:

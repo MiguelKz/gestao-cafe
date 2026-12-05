@@ -23,6 +23,25 @@ Para colocar no ar, com backup e privacidade, veja [docs/producao.md](docs/produ
 - [Mapa e aplicativo de campo (Fase 4)](docs/mapa.md)
 - [Mercado, relatórios e avisos (Fase 5)](docs/fase-5.md)
 
+## Jeito mais rápido: tudo no Docker
+
+Só precisa do Docker Desktop aberto. Na pasta do projeto:
+
+```bash
+docker compose -f docker-compose.local.yml up -d --build
+```
+
+A primeira vez demora alguns minutos. Depois abra http://localhost:3200 e entre com `demo@exemplo.test`
+(ou `joao.demo@exemplo.test`, o operador), senha `demonstracao-local`. Os e-mails aparecem em http://localhost:8036.
+
+```bash
+docker compose -f docker-compose.local.yml down      # para, mantendo os dados
+docker compose -f docker-compose.local.yml down -v   # para e apaga os dados
+```
+
+Depois de um `git pull`, rode o `up` com `--build` de novo. É só para testes locais; para publicar, veja
+[docs/producao.md](docs/producao.md).
+
 ## Requisitos
 
 - Node.js 24

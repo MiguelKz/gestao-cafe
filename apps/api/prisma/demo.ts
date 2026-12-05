@@ -16,6 +16,12 @@ const existentes = await db.usuario.findMany({ where: { email: { in: contas.map(
 if (existentes.some((u) => !u.demonstracao)) {
   throw new Error('Há uma conta real usando um e-mail de demonstração. Nada foi alterado.');
 }
+// Ao subir pelo Docker, não apaga o que já foi testado na demonstração.
+if (process.env.DEMO_SE_NAO_EXISTIR === 'sim' && existentes.length) {
+  console.log('A demonstração já existe; nada foi alterado.');
+  await db.$disconnect();
+  process.exit(0);
+}
 await db.propriedade.deleteMany({ where: { demonstracao: true } });
 await db.usuario.deleteMany({ where: { demonstracao: true } });
 
