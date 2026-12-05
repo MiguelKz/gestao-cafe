@@ -114,6 +114,7 @@ e `S3_TESTE_SECRET_KEY` apontando para um servidor de teste.
 | `SMTP_URL`, `EMAIL_REMETENTE` | Envio de e-mail |
 | `POSTGRES_PASSWORD` | Senha do banco no Docker Compose |
 | `DEMO_SENHA` | Senha das contas de demonstração |
+| `COTA_ARQUIVOS_MB` | Espaço para anexos e fotos por proprietário (padrão 2048) |
 | `UPLOAD_DIR` | Pasta dos anexos (padrão `uploads/`; inclua no backup) |
 
 ## Segurança

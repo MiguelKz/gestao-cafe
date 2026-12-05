@@ -24,7 +24,8 @@ export const inteiroOpcional = z.coerce.number().int('Use um número inteiro').m
 const coordenada = (limite: number) =>
   z.coerce.number().min(-limite).max(limite).nullish().transform((v) => v ?? null);
 
-export const data = z.iso.date('Data inválida');
+// O formato aceita o ano 0000, que o banco recusa.
+export const data = z.iso.date('Data inválida').refine((v) => v >= '1900-01-01' && v <= '2200-12-31', 'Data fora do intervalo aceito');
 export const dataOpcional = data.nullish().transform((v) => v ?? null);
 
 const email = z.string().trim().toLowerCase().pipe(z.email('E-mail inválido'));

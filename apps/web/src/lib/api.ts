@@ -18,7 +18,13 @@ function chamar(metodo: string, url: string, corpo?: unknown) {
   });
 }
 
+const MAXIMO_ARQUIVO = 10 * 1024 * 1024;
+
 export async function api<T = void>(url: string, metodo = 'GET', corpo?: unknown): Promise<T> {
+  // Avisa antes de gastar a internet com um envio que o servidor vai recusar.
+  if (corpo instanceof Blob && corpo.size > MAXIMO_ARQUIVO) {
+    throw new ErroApi(413, 'O arquivo é grande demais. Arquivos podem ter até 10 MB.');
+  }
   let resposta: Response;
   try {
     resposta = await chamar(metodo, url, corpo);

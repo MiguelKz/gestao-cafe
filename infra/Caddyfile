@@ -1,9 +1,18 @@
 # O Caddy obtém e renova o certificado HTTPS sozinho. Com DOMINIO=localhost usa um certificado local.
 {$DOMINIO} {
 	encode gzip
-	header Strict-Transport-Security "max-age=31536000"
+	# ">" substitui o cabeçalho que a API também envia, em vez de repetir.
+	header >Strict-Transport-Security "max-age=31536000"
+	# Envios muito grandes são recusados aqui, pelo tamanho declarado, antes de chegar ao sistema.
+	# Entre 10 e 12 MB quem recusa é a API. Não use max_size perto desses valores: cortar o corpo no
+	# meio deixa a requisição sem resposta. O teto abaixo só vale para envios sem tamanho declarado.
+	@grande header_regexp Content-Length ^(1[2-9]d{6}|[2-9]d{7}|d{9,})$
+	handle @grande {
+		header Content-Type application/json
+		respond `{"erro":"O envio é grande demais. Arquivos podem ter até 10 MB."}` 413
+	}
 	request_body {
-		max_size 11MB
+		max_size 100MB
 	}
 	reverse_proxy web:3100
 }

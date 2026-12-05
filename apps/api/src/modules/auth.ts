@@ -35,6 +35,18 @@ export function rotasAuth(enviar: Enviar, limite: number) {
     }).catch((erro) => console.error('Falha ao enviar confirmação:', erro.message));
   }
 
+  /** Trocada a senha, nenhum link pedido antes pode trocá-la de novo. */
+  const anularLinksDeSenha = (tx: Pick<typeof db, 'tokenSenha'>, usuarioId: string) =>
+    tx.tokenSenha.updateMany({ where: { usuarioId, usadoEm: null }, data: { usadoEm: new Date() } });
+
+  function avisarContaExistente(email: string) {
+    enviar({
+      para: email,
+      assunto: 'Você já tem uma conta',
+      texto: `Alguém tentou criar uma conta com este e-mail, que já está cadastrado.\n\nSe foi você, entre em ${config.webUrl}/entrar ou crie uma senha nova em ${config.webUrl}/esqueci-senha\n\nSe não foi, ignore esta mensagem: nada mudou na sua conta.`,
+    }).catch((erro) => console.error('Falha ao enviar aviso de conta existente:', erro.message));
+  }
+
   const rotas = Router();
   const limitar = rateLimit({
     windowMs: 15 * 60_000,
@@ -46,14 +58,24 @@ export function rotasAuth(enviar: Enviar, limite: number) {
 
   rotas.post('/auth/cadastro', limitar, async (req, res) => {
     const { nome, email, senha } = cadastroSchema.parse(req.body);
-    if (await db.usuario.findUnique({ where: { email } })) {
-      throw new ErroApp(409, 'Já existe uma conta com esse e-mail. Entre ou recupere a senha.');
+    // A senha é processada antes da consulta, para o tempo de resposta não denunciar contas.
+    const senhaHash = await bcrypt.hash(senha, CUSTO);
+    const existente = await db.usuario.findUnique({ where: { email } });
+    const usuario = existente
+      ? null
+      : await db.usuario.create({ data: { nome, email, senhaHash }, select: publico }).catch((erro) => {
+          if (erro?.code === 'P2002') return null; // dois cadastros ao mesmo tempo
+          throw erro;
+        });
+    if (usuario) await pedirConfirmacao(usuario.id, usuario.email);
+
+    // Com confirmação de e-mail (produção), a resposta é a mesma exista ou não a conta:
+    // quem tem o endereço descobre o resto na própria caixa de entrada.
+    if (config.exigirEmailConfirmado) {
+      if (!usuario) avisarContaExistente(email);
+      return void res.status(202).json({ confirmarEmail: true });
     }
-    const usuario = await db.usuario.create({
-      data: { nome, email, senhaHash: await bcrypt.hash(senha, CUSTO) },
-      select: publico,
-    });
-    await pedirConfirmacao(usuario.id, usuario.email);
+    if (!usuario) throw new ErroApp(409, 'Já existe uma conta com esse e-mail. Entre ou recupere a senha.');
     await abrirSessao(res, usuario.id);
     res.status(201).json(usuario);
   });
@@ -109,6 +131,7 @@ export function rotasAuth(enviar: Enviar, limite: number) {
       if (count !== 1) throw invalido;
       // Quem abriu o link recebido por e-mail também comprovou o endereço.
       await tx.usuario.update({ where: { id: registro.usuarioId }, data: { senhaHash, emailConfirmadoEm: new Date() } });
+      await anularLinksDeSenha(tx, registro.usuarioId);
       await tx.sessao.updateMany({
         where: { usuarioId: registro.usuarioId, revogadaEm: null },
         data: { revogadaEm: new Date() },
@@ -159,6 +182,7 @@ export function rotasAuth(enviar: Enviar, limite: number) {
     }
     await db.$transaction([
       db.usuario.update({ where: { id: usuario.id }, data: { senhaHash: await bcrypt.hash(senha, CUSTO) } }),
+      anularLinksDeSenha(db, usuario.id),
       db.sessao.updateMany({
         where: { usuarioId: usuario.id, id: { not: req.sessaoId }, revogadaEm: null },
         data: { revogadaEm: new Date() },

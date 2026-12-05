@@ -6,6 +6,7 @@ import { exigirAcesso } from '../shared/acesso';
 import { apagarArquivo, lerArquivo, salvarArquivo } from '../shared/arquivos';
 import { auditar } from '../shared/auditoria';
 import { exigirLogin } from '../shared/auth';
+import { exigirEspaco } from '../shared/cota';
 import { db } from '../shared/db';
 import { ErroApp, naoEncontrado } from '../shared/erros';
 import { travarSafraAberta } from '../shared/safra';
@@ -41,6 +42,8 @@ export function rotasAnexos() {
       if ((await db.anexo.count({ where: vinculo })) >= MAXIMO_POR_LANCAMENTO) {
         throw new ErroApp(409, `Cada lançamento aceita até ${MAXIMO_POR_LANCAMENTO} anexos.`);
       }
+
+      await exigirEspaco(dono.propriedadeId, conteudo.length);
 
       const id = randomUUID();
       await salvarArquivo(id, conteudo);

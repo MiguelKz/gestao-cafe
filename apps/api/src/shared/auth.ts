@@ -1,3 +1,4 @@
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { Request, RequestHandler, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { config } from './config';
@@ -21,6 +22,23 @@ declare global {
 }
 
 const validade = () => new Date(Date.now() + DIAS_SESSAO * 86_400_000);
+/** Duas abas podem renovar quase juntas: dentro deste prazo o token anterior não conta como cópia. */
+const TOLERANCIA_MS = 30_000;
+
+// O token de renovação leva o número da sessão, assinado. Assim um token já trocado ainda é
+// reconhecido como nosso, e o reaparecimento dele denuncia que há duas cópias em uso.
+const assinar = (dados: string) => createHmac('sha256', config.jwtSecret).update(`renovacao:${dados}`).digest('base64url');
+function novoTokenDeRenovacao(sessaoId: string) {
+  const dados = `${sessaoId}.${novoToken()}`;
+  return `${dados}.${assinar(dados)}`;
+}
+function sessaoAssinada(token: string) {
+  const [id, aleatorio, assinatura, ...resto] = token.split('.');
+  if (!id || !aleatorio || !assinatura || resto.length) return null;
+  const esperada = Buffer.from(assinar(`${id}.${aleatorio}`));
+  const recebida = Buffer.from(assinatura);
+  return esperada.length === recebida.length && timingSafeEqual(esperada, recebida) ? id : null;
+}
 
 function gravarCookies(res: Response, usuarioId: string, sessaoId: string, renovacao: string) {
   const acesso = jwt.sign({ sid: sessaoId }, config.jwtSecret, {
@@ -37,11 +55,25 @@ function gravarCookies(res: Response, usuarioId: string, sessaoId: string, renov
 }
 
 export async function abrirSessao(res: Response, usuarioId: string) {
-  const renovacao = novoToken();
+  const id = randomUUID();
+  const renovacao = novoTokenDeRenovacao(id);
   const sessao = await db.sessao.create({
-    data: { usuarioId, tokenHash: hashToken(renovacao), expiraEm: validade() },
+    data: { id, usuarioId, tokenHash: hashToken(renovacao), expiraEm: validade() },
   });
   gravarCookies(res, usuarioId, sessao.id, renovacao);
+}
+
+/** Um token já trocado reapareceu: a sessão foi copiada, então ela é encerrada. */
+async function encerrarSeForReuso(token: string) {
+  const id = sessaoAssinada(token);
+  if (!id) return;
+  // expiraEm é regravado a cada troca, então dele sai o momento da última.
+  const trocadaAntesDe = new Date(Date.now() + DIAS_SESSAO * 86_400_000 - TOLERANCIA_MS);
+  const { count } = await db.sessao.updateMany({
+    where: { id, revogadaEm: null, expiraEm: { lt: trocadaAntesDe } },
+    data: { revogadaEm: new Date() },
+  });
+  if (count) await db.inscricaoPush.deleteMany({ where: { sessaoId: id } });
 }
 
 /** Troca o token de renovação a cada uso. O token antigo deixa de valer. */
@@ -50,8 +82,12 @@ export async function renovarSessao(req: Request, res: Response) {
   const atual: string | undefined = req.cookies?.renovacao;
   if (!atual) throw falha;
   const sessao = await db.sessao.findUnique({ where: { tokenHash: hashToken(atual) } });
-  if (!sessao || sessao.revogadaEm || sessao.expiraEm < new Date()) throw falha;
-  const proximo = novoToken();
+  if (!sessao) {
+    await encerrarSeForReuso(atual);
+    throw falha;
+  }
+  if (sessao.revogadaEm || sessao.expiraEm < new Date()) throw falha;
+  const proximo = novoTokenDeRenovacao(sessao.id);
   const { count } = await db.sessao.updateMany({
     where: { id: sessao.id, tokenHash: sessao.tokenHash, revogadaEm: null },
     data: { tokenHash: hashToken(proximo), expiraEm: validade() },

@@ -26,7 +26,7 @@ import { db } from './shared/db';
 import { buscarJsonHttp, type BuscarJson } from './shared/cotacoes';
 import type { Enviar } from './shared/email';
 import { enviarPushReal, type EnviarPush } from './shared/push';
-import { naoEncontrado, tratarErros } from './shared/erros';
+import { ErroApp, naoEncontrado, tratarErros } from './shared/erros';
 
 export function criarApp({ enviar, limiteAuth = 30, buscarJson = buscarJsonHttp, enviarPush = enviarPushReal }: { enviar: Enviar; limiteAuth?: number; buscarJson?: BuscarJson; enviarPush?: EnviarPush }) {
   const app = express();
@@ -37,7 +37,27 @@ export function criarApp({ enviar, limiteAuth = 30, buscarJson = buscarJsonHttp,
     res.json({ status: 'ok' });
   });
   app.use(rateLimit({ windowMs: 60_000, limit: 600, standardHeaders: 'draft-8', legacyHeaders: false }));
-  app.use(express.json({ limit: '100kb' }));
+  // Acima de 12 MB o repasse do site corta o corpo, e os leitores abaixo aguardariam para sempre o
+  // restante. Recusa já pelo tamanho declarado; até 12 MB, o limite normal de cada leitor responde.
+  app.use((req, _res, next) => {
+    if (Number(req.get('content-length')) > 12 * 1024 * 1024) {
+      req.resume(); // descarta o que ainda chegar, para a resposta alcançar quem está enviando
+      throw new ErroApp(413, 'O envio é grande demais. Arquivos podem ter até 10 MB.');
+    }
+    next();
+  });
+  // O banco não aceita o caractere nulo: é recusado na entrada, no endereço e no corpo.
+  app.use((req, _res, next) => {
+    if (req.originalUrl.includes('%00')) throw new ErroApp(400, 'Requisição inválida.');
+    next();
+  });
+  app.use(express.json({
+    limit: '100kb',
+    reviver: (chave, valor) => {
+      if (chave.includes('\0') || (typeof valor === 'string' && valor.includes('\0'))) throw new SyntaxError('caractere nulo');
+      return valor;
+    },
+  }));
   app.use(cookieParser());
   app.use('/api', protegerCsrf, rotasAuth(enviar, limiteAuth), rotasEquipe(enviar), rotasPropriedades(), rotasSafras(), rotasLancamentos(), rotasAnexos(), rotasIndicadores(),
     rotasMaoDeObra(), rotasMaquinas(), rotasAtividades(), rotasFotos(), rotasMapa(),

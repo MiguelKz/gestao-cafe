@@ -44,7 +44,10 @@ let contador = 0;
 export async function novaConta(nome = 'Pessoa') {
   const email = `${nome.toLowerCase()}${++contador}-${Date.now()}@exemplo.test`;
   const nav = navegador();
-  await nav.post('/api/auth/cadastro', { nome, email, senha: 'senha-de-teste-1' }).expect(201);
+  const r = await nav.post('/api/auth/cadastro', { nome, email, senha: 'senha-de-teste-1' });
+  // Com confirmação de e-mail, o cadastro não abre sessão: é preciso entrar.
+  if (r.status === 202) await nav.post('/api/auth/login', { email, senha: 'senha-de-teste-1' }).expect(200);
+  else if (r.status !== 201) throw new Error('cadastro falhou: ' + r.status);
   return { nav, email };
 }
 

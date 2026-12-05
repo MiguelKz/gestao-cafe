@@ -20,6 +20,8 @@ export const config = {
   pastaAnexos: process.env.UPLOAD_DIR ?? fileURLToPath(new URL('../../../../uploads', import.meta.url)),
   /** Em produção, contas novas só usam o sistema depois de confirmar o e-mail. */
   exigirEmailConfirmado: (process.env.EXIGIR_EMAIL_CONFIRMADO ?? (process.env.NODE_ENV === 'production' ? 'sim' : 'nao')) === 'sim',
+  /** Espaço total para anexos e fotos de cada proprietário. */
+  cotaArquivos: (Number(process.env.COTA_ARQUIVOS_MB) || 2048) * 1024 * 1024,
   s3: process.env.S3_BUCKET
     ? {
         endpoint: obrigatoria('S3_ENDPOINT'),

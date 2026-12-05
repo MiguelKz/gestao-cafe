@@ -1,5 +1,5 @@
 /** Atividades agrícolas, área do operador, resumo da operação e produtividade da equipe. */
-import { atividadeSchema, atrasada, conclusaoSchema, custoDeUso, emAberto, statusSchema, type StatusAtividade } from '@cafe/shared';
+import { atividadeSchema, atrasada, data as dataValida, conclusaoSchema, custoDeUso, emAberto, statusSchema, type StatusAtividade } from '@cafe/shared';
 import { Router } from 'express';
 import { z } from 'zod';
 import { Prisma } from '../generated/prisma/client';
@@ -132,7 +132,7 @@ async function atividadeDoUsuario(usuarioId: string, id: string) {
   return { atividade, acesso, gestor };
 }
 
-const periodoSchema = z.object({ de: z.iso.date(), ate: z.iso.date() });
+const periodoSchema = z.object({ de: dataValida, ate: dataValida });
 
 /** Tudo o que a pessoa precisa em campo, só o que é dela e sem valores. */
 async function dadosDoOperador(acesso: Acesso, usuarioId: string) {

@@ -2,6 +2,7 @@
 import {
   CATEGORIAS, CONTRATACOES, formatarData, MODALIDADES, NIVEIS, pode, STATUS_ATIVIDADE, TIPOS_ATIVIDADE, TIPOS_MAQUINA,
   custoDeUso, type Acao, type Categoria,
+  data as dataValida,
 } from '@cafe/shared';
 import { Router } from 'express';
 import { z } from 'zod';
@@ -24,8 +25,8 @@ type Linha = Record<string, string | number | null>;
 const filtrosSchema = z.object({
   safraId: z.string().max(60).optional(),
   talhaoId: z.string().max(60).optional(),
-  de: z.iso.date().optional(),
-  ate: z.iso.date().optional(),
+  de: dataValida.optional(),
+  ate: dataValida.optional(),
   categoria: z.string().max(40).optional(),
   funcionarioId: z.string().max(60).optional(),
   maquinaId: z.string().max(60).optional(),

@@ -5,6 +5,7 @@ import { exigirAcesso } from '../shared/acesso';
 import { apagarArquivo, lerArquivo, salvarArquivo } from '../shared/arquivos';
 import { auditar } from '../shared/auditoria';
 import { exigirLogin } from '../shared/auth';
+import { exigirEspaco } from '../shared/cota';
 import { db } from '../shared/db';
 import { ErroApp, naoEncontrado } from '../shared/erros';
 import { tipoDeImagem } from '../shared/imagem';
@@ -32,6 +33,8 @@ export function rotasFotos() {
     const conteudo = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
     const tipo = tipoDeImagem(conteudo);
     if (!tipo) throw new ErroApp(400, 'Envie uma foto em JPG, PNG ou WebP.');
+
+    await exigirEspaco(atividade.propriedadeId, conteudo.length);
 
     const id = randomUUID();
     await salvarArquivo(id, conteudo);
