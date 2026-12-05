@@ -14,7 +14,7 @@ export default function Perfil() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold text-mata">Minha conta</h1>
+      <h1 className="text-2xl font-bold text-cafe">Minha conta</h1>
       {mensagem && <Aviso tom="ok">{mensagem}</Aviso>}
       <Cartao titulo="Dados do produtor">
         <p className="mb-3 text-sm text-gray-600">E-mail: {usuario.email}</p>

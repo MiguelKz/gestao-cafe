@@ -31,7 +31,7 @@ export function CartaoAtividade({ atividade: a, maquinas, podeExecutar, aoMudar,
     <li className="rounded border border-linha bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="font-semibold text-mata">{a.nome}</p>
+          <p className="font-semibold text-cafe">{a.nome}</p>
           <p className="text-sm text-gray-600">
             {TIPOS_ATIVIDADE[a.tipo]} · {a.talhao ? `${a.talhao.codigo} — ${a.talhao.nome}` : 'sem talhão'}
           </p>
@@ -72,7 +72,7 @@ export function CartaoAtividade({ atividade: a, maquinas, podeExecutar, aoMudar,
         </div>
       )}
       {podeExecutar && a.status !== 'CANCELADA' && (
-        <label className="mt-2 inline-block cursor-pointer text-sm text-mata underline focus-within:outline">
+        <label className="mt-2 inline-block cursor-pointer text-sm text-cafe underline focus-within:outline">
           Adicionar foto
           <input type="file" accept="image/*" className="sr-only" onChange={async (e) => {
             const arquivo = e.target.files?.[0];

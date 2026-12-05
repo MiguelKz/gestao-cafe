@@ -74,7 +74,7 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-linha bg-white">
+      <header className="bg-torra text-crema">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 px-4 pt-2 sm:py-0">
           <Link href="/propriedades"><Marca /></Link>
           <nav aria-label="Principal" className="order-last w-full sm:order-none sm:w-auto">
@@ -84,7 +84,7 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
                   <Link
                     href={href}
                     aria-current={caminho.startsWith(href) ? 'page' : undefined}
-                    className="relative flex min-h-12 flex-col items-center justify-center gap-0.5 whitespace-nowrap border-b-2 border-transparent px-1 text-xs text-gray-700 hover:text-black aria-[current=page]:border-mata aria-[current=page]:font-semibold aria-[current=page]:text-black sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm"
+                    className="relative flex min-h-12 flex-col items-center justify-center gap-0.5 whitespace-nowrap border-b-2 border-transparent px-1 text-xs text-crema/80 hover:text-white aria-[current=page]:border-caramelo aria-[current=page]:font-semibold aria-[current=page]:text-white sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm"
                   >
                     <Icone className="size-4 sm:hidden" aria-hidden="true" />
                     {rotulo}
@@ -100,10 +100,10 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
             </ul>
           </nav>
           <div className="ml-auto flex items-center gap-3">
-            <span className="hidden text-sm text-gray-600 md:block">{usuario.nome}</span>
+            <span className="hidden text-sm text-crema/80 md:block">{usuario.nome}</span>
             <button
               type="button"
-              className="min-h-11 px-1 text-sm text-gray-700 underline hover:text-black"
+              className="min-h-11 px-1 text-sm underline hover:text-white"
               onClick={async () => {
                 await api('/auth/sair', 'POST');
                 await limparPacote().catch(() => {});
@@ -115,6 +115,7 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
+        <div className="faixa-maturacao" aria-hidden="true" />
       </header>
       {usuario.demonstracao && (
         <p className="border-b border-amber-300 bg-amber-50 px-4 py-1 text-center text-sm text-amber-900">

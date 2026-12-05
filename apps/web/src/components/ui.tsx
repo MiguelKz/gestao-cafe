@@ -2,8 +2,8 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 const estilos = {
-  principal: 'bg-mata text-white hover:bg-mata-escura',
-  secundario: 'border border-gray-400 bg-white text-gray-900 hover:bg-broto',
+  principal: 'bg-cafe text-white hover:bg-torra',
+  secundario: 'border border-gray-400 bg-white text-gray-900 hover:bg-crema',
   perigo: 'border border-red-200 bg-white text-cereja hover:bg-red-50',
 };
 
@@ -23,10 +23,10 @@ export function Botao({
 
 export function Cartao({ titulo, acoes, children }: { titulo?: string; acoes?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded border border-linha bg-white p-4 sm:p-5">
+    <section className="rounded border border-linha border-t-[3px] border-t-cafe bg-white p-4 sm:p-5">
       {(titulo || acoes) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-linha pb-2">
-          {titulo && <h2 className="text-base font-semibold">{titulo}</h2>}
+          {titulo && <h2 className="font-titulo text-lg font-bold uppercase">{titulo}</h2>}
           {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}
         </div>
       )}
@@ -37,9 +37,9 @@ export function Cartao({ titulo, acoes, children }: { titulo?: string; acoes?: R
 
 export function Indicador({ rotulo, valor, ajuda }: { rotulo: string; valor: ReactNode; ajuda?: string }) {
   return (
-    <div className="border-t border-gray-400 pt-2">
+    <div className="border-l-4 border-caramelo bg-white py-2 pl-3 pr-2">
       <p className="text-sm text-gray-600">{rotulo}</p>
-      <p className="text-xl font-semibold">{valor}</p>
+      <p className="font-titulo text-2xl font-bold text-torra">{valor}</p>
       {ajuda && <p className="mt-1 text-xs text-gray-500">{ajuda}</p>}
     </div>
   );
@@ -78,7 +78,7 @@ export function Tabela({ colunas, children }: { colunas: string[]; children: Rea
     <div className="relative overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead>
-          <tr className="border-b border-gray-400 text-gray-600">
+          <tr className="border-b-2 border-cafe bg-crema text-torra">
             {colunas.map((c) => <th key={c} className="whitespace-nowrap px-2 py-2 font-semibold">{c}</th>)}
           </tr>
         </thead>

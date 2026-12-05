@@ -18,7 +18,7 @@ export default function Notificacoes() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold text-mata">Avisos</h1>
+      <h1 className="text-2xl font-bold text-cafe">Avisos</h1>
       <Cartao titulo={`${novas.length} não lido(s)`} acoes={novas.length > 0 && <Botao tipo="secundario" onClick={() => marcar(novas.map((a) => a.chave))}>Marcar todos como lidos</Botao>}>
         {dados.length === 0 ? <Vazio>Nenhum aviso. Tudo em dia.</Vazio> : (
           <ul className="divide-y divide-linha">

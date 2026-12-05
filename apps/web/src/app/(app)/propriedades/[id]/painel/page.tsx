@@ -65,7 +65,7 @@ function Painel({ safra }: { safra: SafraDetalhe }) {
         </label>
       </div>
       <details className="mt-3 text-sm">
-        <summary className="cursor-pointer text-mata">Incluir ou excluir categorias{opcoes.excluir.length > 0 && ` (${opcoes.excluir.length} fora)`}</summary>
+        <summary className="cursor-pointer text-cafe">Incluir ou excluir categorias{opcoes.excluir.length > 0 && ` (${opcoes.excluir.length} fora)`}</summary>
         <div className="mt-2 grid gap-1 sm:grid-cols-3">
           {Object.entries(CATEGORIAS).map(([v, nome]) => (
             <label key={v} className="flex items-center gap-2">
@@ -136,7 +136,7 @@ function Painel({ safra }: { safra: SafraDetalhe }) {
         </ul>
       </Cartao>
 
-      <Cartao titulo="Composição do custo" acoes={<Link className="text-mata underline" href={`/propriedades/${propriedade.id}/despesas`}>Ver cada lançamento</Link>}>
+      <Cartao titulo="Composição do custo" acoes={<Link className="text-cafe underline" href={`/propriedades/${propriedade.id}/despesas`}>Ver cada lançamento</Link>}>
         {r.porCategoria.length === 0 ? <Vazio>Nenhuma despesa realizada nesta safra.</Vazio> : (
           <div className="space-y-6">
             <Grafico deitado titulo="Despesas por categoria" formato={reais}

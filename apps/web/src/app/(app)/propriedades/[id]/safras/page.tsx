@@ -36,7 +36,7 @@ export default function Safras() {
           <Tabela colunas={['Safra', 'Situação', 'Período', 'Área produtiva (ha)', 'Estimativa (sacas)', 'Sacas/ha']}>
             {dados.map((s) => (
               <tr key={s.id}>
-                <td><Link className="font-medium text-mata underline" href={`/propriedades/${propriedade.id}/safras/${s.id}`}>{s.nome}</Link></td>
+                <td><Link className="font-medium text-cafe underline" href={`/propriedades/${propriedade.id}/safras/${s.id}`}>{s.nome}</Link></td>
                 <td>{NOMES.status[s.status]}</td>
                 <td className="whitespace-nowrap">{formatarData(s.inicio)} a {formatarData(s.fim)}</td>
                 <td>{formatarNumero(s.resumo.areaProdutiva)}</td>

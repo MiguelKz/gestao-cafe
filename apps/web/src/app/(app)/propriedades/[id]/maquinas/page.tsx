@@ -56,7 +56,7 @@ export default function Maquinas() {
           <ul className="grid gap-3 sm:grid-cols-2">
             {dados.map((m) => (
               <li key={m.id} className="rounded-lg border border-linha p-3">
-                <p className="font-semibold text-mata">{m.nome}</p>
+                <p className="font-semibold text-cafe">{m.nome}</p>
                 <p className="text-sm text-gray-600">{[TIPOS_MAQUINA[m.tipo as keyof typeof TIPOS_MAQUINA], m.marca, m.modelo, m.ano].filter(Boolean).join(' · ')}</p>
                 <p className="text-sm">Horímetro: {formatarNumero(m.horimetro)} · última manutenção: {formatarData(m.ultimaManutencao)}</p>
                 {m.manutencaoVencida && <p className="mt-1 rounded bg-amber-100 p-1 text-sm text-amber-900">⚠ Manutenção preventiva vencida</p>}

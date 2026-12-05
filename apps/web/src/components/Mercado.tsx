@@ -26,7 +26,7 @@ export function CartaoCotacao({ ativo, resumo: r }: { ativo: Ativo; resumo: Resu
         <p className="text-lg font-semibold">sem dados</p>
       ) : (
         <>
-          <p className="text-2xl font-semibold text-mata">{valorDe(ativo, r.atual.valor)}</p>
+          <p className="text-2xl font-semibold text-cafe">{valorDe(ativo, r.atual.valor)}</p>
           <p className="text-sm">
             {r.variacao === null ? 'sem valor anterior' : `${sinal}${formatarNumero(r.variacao, 4)} (${sinal ? sinal.slice(2) : ''}${formatarNumero(r.variacaoPercentual)}%)`}
           </p>
@@ -52,7 +52,7 @@ export function HistoricoCotacao({ ativo, resumo: r, dias }: { ativo: Ativo; res
       <div className="h-56" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={dados} margin={{ left: 0, right: 8 }}>
-            <CartesianGrid stroke="#e3e6e4" vertical={false} />
+            <CartesianGrid stroke="#e8dccb" vertical={false} />
             <XAxis dataKey="data" tick={eixo} minTickGap={32} />
             <YAxis tick={eixo} width={60} domain={['auto', 'auto']} tickFormatter={(v: number) => v.toLocaleString('pt-BR')} />
             <Tooltip formatter={(v) => valorDe(ativo, String(v))} />
@@ -61,7 +61,7 @@ export function HistoricoCotacao({ ativo, resumo: r, dias }: { ativo: Ativo; res
         </ResponsiveContainer>
       </div>
       <details className="text-sm">
-        <summary className="cursor-pointer text-mata">Ver em tabela</summary>
+        <summary className="cursor-pointer text-cafe">Ver em tabela</summary>
         <ul className="mt-1 max-h-48 overflow-y-auto">
           {[...r.historico].reverse().map((p) => <li key={p.data}>{formatarData(p.data)}: {valorDe(ativo, p.valor)}</li>)}
         </ul>

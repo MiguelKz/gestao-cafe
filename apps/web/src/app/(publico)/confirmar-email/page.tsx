@@ -25,7 +25,7 @@ function Confirmar() {
           Confirmar meu e-mail
         </Botao>
       )}
-      <Link className="block text-sm text-mata underline" href="/propriedades">Ir para o sistema</Link>
+      <Link className="block text-sm text-cafe underline" href="/propriedades">Ir para o sistema</Link>
     </div>
   );
 }

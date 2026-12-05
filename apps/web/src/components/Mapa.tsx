@@ -24,7 +24,7 @@ const CREDITO_SATELITE = process.env.NEXT_PUBLIC_MAPA_SATELITE_CREDITO ?? '';
 const RUAS = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 const ESTILOS: Record<Exclude<TipoArea, 'TALHAO'>, L.PathOptions> = {
-  PERIMETRO: { color: '#143424', weight: 3, fill: false },
+  PERIMETRO: { color: '#2e1c12', weight: 3, fill: false },
   RESERVA: { color: '#14532d', weight: 1, fillColor: '#14532d', fillOpacity: 0.3, dashArray: '4' },
   PASTAGEM: { color: '#7c6a1e', weight: 1, fillColor: '#b9a53a', fillOpacity: 0.25 },
   ESTRADA: { color: '#5b4636', weight: 4 },

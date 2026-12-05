@@ -20,7 +20,7 @@ export default function VisaoGeral() {
   if (p.perfil === 'OPERADOR') {
     return (
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Link className="rounded bg-mata px-5 py-4 text-center text-lg font-medium text-white" href={`/propriedades/${p.id}/minhas`}>
+        <Link className="rounded bg-cafe px-5 py-4 text-center text-lg font-medium text-white" href={`/propriedades/${p.id}/minhas`}>
           Ver minhas atividades
         </Link>
         <Link className="rounded border border-gray-400 bg-white px-5 py-4 text-center text-lg font-medium" href={`/mensagens?propriedade=${p.id}`}>
@@ -56,7 +56,7 @@ export default function VisaoGeral() {
       {pode(p.perfil, p.permissoes, 'ver_financeiro') && <ResumoSafra id={p.id} />}
       {pode(p.perfil, p.permissoes, 'ver_operacao') && <ResumoOperacao id={p.id} />}
       <MercadoResumo id={p.id} />
-      <h2 className="text-base font-semibold">Área e plantio</h2>
+      <h2 className="text-lg font-bold uppercase">Área e plantio</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Indicador rotulo="Área total" valor={`${formatarNumero(p.areaTotal)} ha`} />
         <Indicador rotulo="Área de café" valor={`${formatarNumero(p.areaCafe)} ha`} />
@@ -135,7 +135,7 @@ function ResumoOperacao({ id }: { id: string }) {
           ))}
         </dl>
       </Cartao>
-      <Cartao titulo="Próximas atividades" acoes={<Link className="text-sm text-mata underline" href={`/propriedades/${id}/atividades`}>Abrir agenda</Link>}>
+      <Cartao titulo="Próximas atividades" acoes={<Link className="text-sm text-cafe underline" href={`/propriedades/${id}/atividades`}>Abrir agenda</Link>}>
         {r.proximas.length === 0 ? <p className="text-gray-600">Nada programado.</p> : (
           <ul className="divide-y divide-linha text-sm">
             {r.proximas.map((a) => (
@@ -164,7 +164,7 @@ function Atalhos({ id, permitido }: { id: string; permitido: (acao: Acao) => boo
         <Link
           key={href}
           href={`/propriedades/${id}/${href}`}
-          className="flex min-h-11 items-center justify-center rounded border border-gray-400 bg-white px-4 text-center text-sm font-medium hover:bg-broto"
+          className="flex min-h-11 items-center justify-center rounded border border-gray-400 bg-white px-4 text-center text-sm font-medium hover:bg-crema"
         >
           {texto}
         </Link>
@@ -194,16 +194,16 @@ function NumerosDaSafra({ id, safra }: { id: string; safra: Safra }) {
   return (
     <Cartao
       titulo={`Safra ${safra.nome}`}
-      acoes={<Link href={`/propriedades/${id}/painel`} className="text-sm text-mata underline">Ver detalhes</Link>}
+      acoes={<Link href={`/propriedades/${id}/painel`} className="text-sm text-cafe underline">Ver detalhes</Link>}
     >
       <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           ['Custo por saca', reais(custo), custo === null ? 'lance despesas e produção' : real ? (r.custoDefinitivo ? 'definitivo' : 'parcial: safra aberta') : 'estimado pelo orçamento'] as const,
           ...numeros,
         ].map(([rotulo, valor, nota]) => (
-          <div key={rotulo}>
+          <div key={rotulo} className="rounded border border-linha bg-areia p-3 first:border-torra first:bg-torra first:text-crema first:[&_dd]:text-crema first:[&_dt]:text-crema">
             <dt className="text-sm text-gray-600">{rotulo}</dt>
-            <dd className="text-2xl font-semibold">{valor}</dd>
+            <dd className="font-titulo text-3xl font-bold text-torra">{valor}</dd>
             <dd className="text-xs text-gray-500">{nota}</dd>
           </div>
         ))}
@@ -216,7 +216,7 @@ function MercadoResumo({ id }: { id: string }) {
   const { dados: m } = useDados<Panorama>(`/propriedades/${id}/mercado?dias=30`);
   if (!m) return null;
   return (
-    <Cartao titulo="Mercado" acoes={<Link className="text-mata underline" href={`/propriedades/${id}/mercado`}>Ver histórico</Link>}>
+    <Cartao titulo="Mercado" acoes={<Link className="text-cafe underline" href={`/propriedades/${id}/mercado`}>Ver histórico</Link>}>
       <div className="grid gap-3 sm:grid-cols-2">
         <CartaoCotacao ativo="CAFE_FISICO" resumo={m.cafe} />
         <CartaoCotacao ativo="DOLAR" resumo={m.dolar} />

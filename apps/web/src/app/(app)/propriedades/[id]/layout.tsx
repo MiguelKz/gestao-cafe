@@ -81,7 +81,7 @@ export default function LayoutPropriedade({ children }: { children: ReactNode })
                     href={href}
                     onClick={() => setMenuAberto(false)}
                     aria-current={ativa(href) ? 'page' : undefined}
-                    className="flex min-h-11 items-center border-l-[3px] border-transparent px-3 text-sm hover:bg-broto aria-[current=page]:border-mata aria-[current=page]:bg-broto aria-[current=page]:font-semibold lg:min-h-8"
+                    className="flex min-h-11 items-center border-l-[3px] border-transparent px-3 text-sm hover:bg-crema aria-[current=page]:border-cafe aria-[current=page]:bg-crema aria-[current=page]:font-semibold lg:min-h-8"
                   >
                     {rotulo}
                   </Link>

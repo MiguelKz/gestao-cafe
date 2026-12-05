@@ -89,14 +89,14 @@ export default function Campo() {
 
   return (
     <main className="mx-auto max-w-xl space-y-4 p-4 text-lg">
-      <header className="border-b-2 border-mata pb-3">
+      <header className="rounded border-b-4 border-caramelo bg-torra p-4 text-crema">
         <p className="text-xl font-bold">Café Campo</p>
         {pacote && <p className="text-base">{pacote.usuario.nome}{pacote.usuario.demonstracao && ' · DEMONSTRAÇÃO (dados fictícios)'}</p>}
         <p role="status" className="mt-2 text-base">
           {conexao === 'ok' ? '● Conectado' : conexao === 'sem-conexao' ? '○ Sem conexão: seus registros ficam no aparelho' : '○ Sessão encerrada'}
           {fila.length > 0 && ` · ${fila.length} não enviado(s)`}
         </p>
-        {pacote && <p className="text-sm text-gray-600">Dados baixados em {new Date(pacote.geradoEm).toLocaleString('pt-BR')}</p>}
+        {pacote && <p className="text-sm text-crema/80">Dados baixados em {new Date(pacote.geradoEm).toLocaleString('pt-BR')}</p>}
         <div className="mt-2 flex gap-2">
           <Botao tipo="secundario" disabled={sincronizando} onClick={() => atualizar()}>{sincronizando ? 'Sincronizando…' : 'Sincronizar agora'}</Botao>
           <Link href="/mensagens" className="inline-flex min-h-11 items-center px-2 text-base underline">Mensagens</Link>
@@ -242,7 +242,7 @@ function Servico({ atividade: a, propriedade: p, naFila, registrar }: {
               <Botao tipo="secundario" onClick={() => setModo('impedir')}>Não consigo</Botao>
             </>
           )}
-          <label className="col-span-2 flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-linha font-medium text-mata focus-within:outline">
+          <label className="col-span-2 flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-linha font-medium text-cafe focus-within:outline">
             📷 Tirar foto
             <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => {
               const arquivo = e.target.files?.[0];

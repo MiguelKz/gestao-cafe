@@ -1,14 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  /* Um verde para ações; o resto é neutro. */
-  --color-mata: #1f5c3d;
-  --color-mata-escura: #17462e;
-  --color-folha: #1f5c3d;
-  --color-broto: #eef1ef;
-  --color-cereja: #a8322d;
-  --color-areia: #f5f6f5;
-  --color-linha: #d8dcd9;
+  /* Cores do café: torra, grão, leite, pergaminho, o fruto maduro e a folha. */
+  --color-torra: #2e1c12;
+  --color-cafe: #6b3f22;
+  --color-caramelo: #c98f55;
+  --color-crema: #f1e4d2;
+  --color-areia: #f7f1e8;
+  --color-linha: #ddcdb8;
+  --color-cereja: #a3302a;
+  --color-folha: #4d6b38;
+
+  /* Cinzas puxados para o marrom, para não esfriar o restante. */
+  --color-gray-50: #faf7f3;
+  --color-gray-100: #f3ede6;
+  --color-gray-200: #e5dbd0;
+  --color-gray-300: #d1c2b2;
+  --color-gray-400: #ae9a87;
+  --color-gray-500: #7d6a5a;
+  --color-gray-600: #66554a;
+  --color-gray-700: #4f4036;
+  --color-gray-800: #382c24;
+  --color-gray-900: #251b15;
+
+  /* Letra estreita de saca e etiqueta; cai numa equivalente em cada sistema. */
+  --font-titulo: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif-condensed, sans-serif;
+
   --radius-sm: 2px;
   --radius-md: 3px;
   --radius-lg: 4px;
@@ -18,22 +35,35 @@
 
 body {
   background: var(--color-areia);
-  color: #1b1f1d;
+  color: var(--color-gray-900);
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
+h1,
+h2 {
+  font-family: var(--font-titulo);
+  color: var(--color-torra);
+  letter-spacing: 0.01em;
+}
+
+/* Faixa com a maturação do café: verde, cereja, torrado. */
+.faixa-maturacao {
+  height: 5px;
+  background: linear-gradient(90deg, var(--color-folha) 0 33.4%, var(--color-cereja) 33.4% 66.7%, var(--color-caramelo) 66.7%);
+}
+
 :focus-visible {
-  outline: 3px solid var(--color-folha);
+  outline: 3px solid var(--color-caramelo);
   outline-offset: 2px;
 }
 
 input:not([type="checkbox"], [type="file"]),
 select,
 textarea {
-  background-color: #fff;
+  background-color: #fffdfa;
 }
 
 input[type="checkbox"] {
-  accent-color: var(--color-mata);
+  accent-color: var(--color-cafe);
 }

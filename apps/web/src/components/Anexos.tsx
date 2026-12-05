@@ -25,7 +25,7 @@ export function Anexos({ url, anexos, podeEnviar, podeExcluir, aoMudar }: {
         <div key={a.id} className="flex items-center gap-2">
           <button
             type="button"
-            className="max-w-48 truncate text-mata underline"
+            className="max-w-48 truncate text-cafe underline"
             // Renova a sessão, se preciso, antes de baixar.
             onClick={() => executar(async () => { await api('/eu'); location.assign(`/api/anexos/${a.id}`); })}
           >
@@ -40,7 +40,7 @@ export function Anexos({ url, anexos, podeEnviar, podeExcluir, aoMudar }: {
         </div>
       ))}
       {podeEnviar && (
-        <label className="inline-block cursor-pointer text-mata underline focus-within:outline">
+        <label className="inline-block cursor-pointer text-cafe underline focus-within:outline">
           {enviando ? 'Enviando…' : 'Anexar nota'}
           <input
             type="file"

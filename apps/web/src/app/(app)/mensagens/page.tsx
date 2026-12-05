@@ -52,10 +52,10 @@ function Mensagens() {
                   type="button"
                   onClick={() => abrir(c)}
                   aria-current={aberta === c ? 'true' : undefined}
-                  className="w-full rounded border border-linha bg-white p-3 text-left hover:border-folha aria-[current=true]:border-mata aria-[current=true]:bg-broto"
+                  className="w-full rounded border border-linha bg-white p-3 text-left hover:border-folha aria-[current=true]:border-cafe aria-[current=true]:bg-crema"
                 >
                   <span className="flex items-center justify-between gap-2">
-                    <strong className="truncate text-mata">{c.nome}</strong>
+                    <strong className="truncate text-cafe">{c.nome}</strong>
                     {c.naoLidas > 0 && <span className="rounded-full bg-cereja px-2 text-xs font-bold text-white" aria-label={`${c.naoLidas} novas`}>{c.naoLidas}</span>}
                   </span>
                   <span className="block truncate text-xs text-gray-600">{c.detalhe} · {c.propriedade}</span>
@@ -130,7 +130,7 @@ function Thread({ conversa: c, aoMudar, voltar }: { conversa: Conversa; aoMudar:
           <ArrowLeft className="size-5" aria-hidden="true" />
         </button>
         <div>
-          <h2 className="font-bold text-mata">{c.nome}</h2>
+          <h2 className="font-bold text-cafe">{c.nome}</h2>
           <p className="text-xs text-gray-600">{c.detalhe} · {c.propriedade}</p>
         </div>
       </header>
@@ -140,7 +140,7 @@ function Thread({ conversa: c, aoMudar, voltar }: { conversa: Conversa; aoMudar:
         ) : (
           dados.map((m) => (
             <div key={m.id} className={`flex ${m.minha ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[85%] rounded px-4 py-2 ${m.minha ? 'rounded-br-sm bg-mata text-white' : 'rounded-bl-sm border border-linha bg-white'}`}>
+              <div className={`max-w-[85%] rounded px-4 py-2 ${m.minha ? 'rounded-br-sm bg-cafe text-white' : 'rounded-bl-sm border border-linha bg-white'}`}>
                 {!m.minha && <p className="text-xs font-semibold text-gray-600">{m.autor}</p>}
                 <p className="whitespace-pre-wrap break-words">{m.texto}</p>
                 <p className={`mt-1 flex items-center justify-end gap-1 text-[0.7rem] ${m.minha ? 'text-white/80' : 'text-gray-500'}`}>

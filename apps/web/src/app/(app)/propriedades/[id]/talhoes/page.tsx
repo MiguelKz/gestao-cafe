@@ -50,7 +50,7 @@ export default function Talhoes() {
             {dados.map((t) => (
               <tr key={t.id}>
                 <td>{t.codigo}</td>
-                <td><Link className="font-medium text-mata underline" href={`/propriedades/${propriedade.id}/talhoes/${t.id}`}>{t.nome}</Link></td>
+                <td><Link className="font-medium text-cafe underline" href={`/propriedades/${propriedade.id}/talhoes/${t.id}`}>{t.nome}</Link></td>
                 <td>{t.variedade}</td>
                 <td>{formatarNumero(t.area, 4)}</td>
                 <td>{formatarNumero(t.pes)}</td>

@@ -24,7 +24,7 @@ function Cadastro() {
           rota.replace(destinoSeguro(voltar));
         }}
       />
-      <Link className="text-sm text-mata underline" href={voltar ? `/entrar?voltar=${encodeURIComponent(voltar)}` : '/entrar'}>Já tenho conta</Link>
+      <Link className="text-sm text-cafe underline" href={voltar ? `/entrar?voltar=${encodeURIComponent(voltar)}` : '/entrar'}>Já tenho conta</Link>
     </div>
   );
 }

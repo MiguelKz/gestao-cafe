@@ -1,6 +1,6 @@
 // Mantém o aplicativo de campo abrindo sem internet e mostra as notificações.
 // Dados da API nunca são guardados aqui.
-const CACHE = 'campo-v2';
+const CACHE = 'campo-v3';
 
 async function guardarAplicativo() {
   const cache = await caches.open(CACHE);

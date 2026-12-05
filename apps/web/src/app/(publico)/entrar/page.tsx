@@ -24,8 +24,8 @@ function Entrar() {
         }}
       />
       <p className="flex flex-wrap justify-between gap-2 text-sm">
-        <Link className="text-mata underline" href={voltar ? `/cadastro?voltar=${encodeURIComponent(voltar)}` : '/cadastro'}>Criar conta</Link>
-        <Link className="text-mata underline" href="/esqueci-senha">Esqueci a senha</Link>
+        <Link className="text-cafe underline" href={voltar ? `/cadastro?voltar=${encodeURIComponent(voltar)}` : '/cadastro'}>Criar conta</Link>
+        <Link className="text-cafe underline" href="/esqueci-senha">Esqueci a senha</Link>
       </p>
     </div>
   );

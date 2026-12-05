@@ -86,7 +86,7 @@ export default function DetalheTalhao() {
           <Tabela colunas={['Safra', 'Situação', 'Área (ha)', 'Variedade', 'Estimativa (sacas)']}>
             {t.historico.map((h) => (
               <tr key={h.id}>
-                <td><Link className="text-mata underline" href={`/propriedades/${propriedade.id}/safras/${h.safra.id}`}>{h.safra.nome}</Link></td>
+                <td><Link className="text-cafe underline" href={`/propriedades/${propriedade.id}/safras/${h.safra.id}`}>{h.safra.nome}</Link></td>
                 <td>{NOMES.situacao[h.situacao]}</td>
                 <td>{formatarNumero(h.area, 4)}</td>
                 <td>{h.variedade}</td>

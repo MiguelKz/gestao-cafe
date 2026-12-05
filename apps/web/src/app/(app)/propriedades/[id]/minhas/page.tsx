@@ -44,7 +44,7 @@ export default function MinhasAtividades() {
 
   return (
     <>
-      <Link href="/campo" className="block rounded bg-mata p-4 text-center font-semibold text-white">
+      <Link href="/campo" className="block rounded bg-cafe p-4 text-center font-semibold text-white">
         Abrir modo campo (funciona sem internet)
       </Link>
       <Cartao titulo={`A fazer (${abertas.length})`}>{lista(abertas, 'Nenhum serviço pendente.')}</Cartao>

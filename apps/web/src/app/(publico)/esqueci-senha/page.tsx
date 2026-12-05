@@ -20,7 +20,7 @@ export default function EsqueciSenha() {
           }}
         />
       )}
-      <Link className="text-sm text-mata underline" href="/entrar">Voltar para a entrada</Link>
+      <Link className="text-sm text-cafe underline" href="/entrar">Voltar para a entrada</Link>
     </div>
   );
 }

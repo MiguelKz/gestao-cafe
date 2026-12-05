@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/campo',
     scope: '/',
     display: 'standalone',
-    background_color: '#f5f6f5',
-    theme_color: '#1f5c3d',
+    background_color: '#f7f1e8',
+    theme_color: '#2e1c12',
     lang: 'pt-BR',
     icons: [192, 512].map((t) => ({ src: `/icone-${t}.png`, sizes: `${t}x${t}`, type: 'image/png', purpose: 'any' })),
   };

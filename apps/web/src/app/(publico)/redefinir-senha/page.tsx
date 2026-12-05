@@ -23,7 +23,7 @@ function Redefinir() {
           }}
         />
       )}
-      <Link className="text-sm text-mata underline" href="/entrar">Ir para a entrada</Link>
+      <Link className="text-sm text-cafe underline" href="/entrar">Ir para a entrada</Link>
     </div>
   );
 }

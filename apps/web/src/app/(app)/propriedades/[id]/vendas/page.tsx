@@ -70,7 +70,7 @@ function Vendas({ safra }: { safra: SafraDetalhe }) {
                     <>
                       {v.recebimentoPrevisto ? `Previsto ${formatarData(v.recebimentoPrevisto)}` : 'A receber'}
                       {pode && (
-                        <button type="button" className="block text-mata underline"
+                        <button type="button" className="block text-cafe underline"
                           onClick={() => confirm('Registrar o recebimento com a data de hoje?') && executar(() => api(`/vendas/${v.id}/receber`, 'POST', { data: hoje() }))}>
                           Receber hoje
                         </button>

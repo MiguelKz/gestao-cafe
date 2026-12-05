@@ -116,7 +116,7 @@ function Despesas({ safra }: { safra: SafraDetalhe }) {
                     <>
                       {d.vencimento ? `Vence ${formatarData(d.vencimento)}` : 'A pagar'}
                       {permitido('editar_financeiro') && (
-                        <button type="button" className="block text-mata underline"
+                        <button type="button" className="block text-cafe underline"
                           onClick={() => confirm('Registrar o pagamento com a data de hoje?') && executar(() => api(`/despesas/${d.id}/pagar`, 'POST', { data: hoje() }))}>
                           Pagar hoje
                         </button>

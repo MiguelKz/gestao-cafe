@@ -56,7 +56,7 @@ export default function Funcionarios() {
               <li key={f.id} className="rounded-lg border border-linha p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="font-semibold text-mata">{f.nome}</p>
+                    <p className="font-semibold text-cafe">{f.nome}</p>
                     <p className="text-sm text-gray-600">
                       {f.funcao} · {CONTRATACOES[f.contratacao]}{f.dataContratacao && ` · desde ${formatarData(f.dataContratacao)}`}
                       {f.usuario && ` · acesso: ${f.usuario.email}`}
@@ -102,7 +102,7 @@ export default function Funcionarios() {
 
       {!!arquivados.dados?.length && (
         <details className="rounded border border-linha bg-white p-4">
-          <summary className="font-semibold text-mata">Arquivados ({arquivados.dados.length})</summary>
+          <summary className="font-semibold text-cafe">Arquivados ({arquivados.dados.length})</summary>
           <ul className="mt-3 space-y-2">
             {arquivados.dados.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">

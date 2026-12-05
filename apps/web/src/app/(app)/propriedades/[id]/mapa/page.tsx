@@ -182,7 +182,7 @@ export default function PaginaMapa() {
       {podeEditar && !edicao && (
         <div className="flex flex-wrap items-center gap-2">
           <Botao onClick={() => novoDesenho()}>Desenhar área</Botao>
-          <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-linha bg-white px-4 font-medium text-mata focus-within:outline">
+          <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-linha bg-white px-4 font-medium text-cafe focus-within:outline">
             Importar KML ou GeoJSON
             <input type="file" className="sr-only" accept=".kml,.json,.geojson" onChange={(e) => {
               const arquivo = e.target.files?.[0];

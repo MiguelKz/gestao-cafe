@@ -63,7 +63,7 @@ export function Calendario({ visao, referencia, atividades, abrirDia }: {
             <span className="text-gray-500">{Number(dia.slice(8))}</span>
             {doDia.length > 0 && (
               <>
-                <span className="block text-center text-xs font-semibold text-mata sm:hidden">
+                <span className="block text-center text-xs font-semibold text-cafe sm:hidden">
                   {doDia.length}{atrasadas > 0 && ' ⚠'}
                 </span>
                 {doDia.slice(0, visao === 'semana' ? 8 : 3).map((a) => (
