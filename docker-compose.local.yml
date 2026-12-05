@@ -21,6 +21,8 @@ x-ambiente: &ambiente
   API_PORT: "4100"
   SMTP_URL: smtp://email:1025
   # Opcional (docs/login-google.md): defina no arquivo .env desta pasta.
+  # Opcional: chave gratuita da AwesomeAPI, para o dólar do momento sem o atraso de 1 minuto.
+  AWESOMEAPI_KEY: ${AWESOMEAPI_KEY:-}
   GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
   GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
   UPLOAD_DIR: /dados/uploads

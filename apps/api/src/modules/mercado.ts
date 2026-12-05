@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { exigirAcesso } from '../shared/acesso';
 import { auditar } from '../shared/auditoria';
 import { exigirLogin } from '../shared/auth';
-import { atualizarCotacoes, atualizarDolar, cafeAutomatico, type BuscarJson } from '../shared/cotacoes';
+import { atualizarCotacoes, atualizarDolar, cafeAutomatico, dolarAgora, type BuscarJson } from '../shared/cotacoes';
 import { db } from '../shared/db';
 import { ErroApp } from '../shared/erros';
 import { acessoComEscrita, dia, encontrar, hojeNo } from '../shared/operacao';
@@ -60,6 +60,7 @@ export function rotasMercado(buscarJson: BuscarJson) {
     res.json({
       ...(await panorama(propriedade.id, propriedade.fuso, dias)),
       avisos,
+      dolarAgora: await dolarAgora(),
       cafeAutomatico: cafeAutomatico(),
       consultadoEm: Object.fromEntries(consulta.map((c) => [c.ativo, c.obtidaEm])),
     });
@@ -68,12 +69,7 @@ export function rotasMercado(buscarJson: BuscarJson) {
   rotas.post('/propriedades/:id/mercado/atualizar-dolar', exigirLogin, async (req, res) => {
     await exigirAcesso(req.usuarioId, String(req.params.id), 'ver_lavoura');
     const avisos = await atualizarDolar(buscarJson);
-    const ultima = await db.cotacao.findFirst({ where: { escopo: 'global', ativo: 'DOLAR' }, orderBy: { data: 'desc' } });
-    res.json({
-      aviso: avisos[0] ?? null,
-      data: ultima ? dia(ultima.data) : null,
-      consultadoEm: ultima?.obtidaEm ?? null,
-    });
+    res.json({ aviso: avisos[0] ?? null, agora: await dolarAgora() });
   });
 
   rotas.post('/propriedades/:id/cotacoes', exigirLogin, async (req, res) => {

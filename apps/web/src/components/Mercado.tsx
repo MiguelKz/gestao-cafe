@@ -12,7 +12,12 @@ export type Resumo = Omit<ReturnType<typeof resumirCotacao>, 'historico'> & { hi
 export interface Panorama {
   cafe: Resumo; futuro: Resumo; dolar: Resumo; futuroEmReais: string | null; avisos: string[]; cafeAutomatico: boolean;
   consultadoEm: Partial<Record<Ativo, string>>;
+  dolarAgora: DolarAgora | null;
 }
+export interface DolarAgora { valor: string; data: string; hora: string; fonte: string }
+
+const horario = (iso: string) =>
+  new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 export const valorDe = (ativo: Ativo, v: string | null) =>
   v === null ? 'sem dados'
@@ -20,18 +25,28 @@ export const valorDe = (ativo: Ativo, v: string | null) =>
       : ativo === 'DOLAR' ? Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 4 })
         : reais(v);
 
-/** Valor atual com variação, fonte e data. Nunca é apresentado como tempo real. */
-export function CartaoCotacao({ ativo, resumo: r, acao }: { ativo: Ativo; resumo: Resumo; acao?: ReactNode }) {
+/**
+ * Valor atual com variação, fonte e data. As séries são diárias; só o dólar tem valor do momento
+ * (`agora`), com o horário da negociação à vista.
+ */
+export function CartaoCotacao({ ativo, resumo: r, acao, agora }: { ativo: Ativo; resumo: Resumo; acao?: ReactNode; agora?: DolarAgora | null }) {
+  // Um valor do momento mais antigo que a última cotação diária não serve mais.
+  const vivo = agora && (!r.atual || agora.data >= r.atual.data) ? agora : null;
   const sinal = Number(r.variacao ?? 0) > 0 ? '▲ +' : Number(r.variacao ?? 0) < 0 ? '▼ ' : '';
   return (
     <div className="rounded border border-linha bg-white p-3">
-      <p className="text-sm text-gray-600">{ATIVOS[ativo].nome}</p>
+      <p className="text-sm text-gray-600">{vivo ? 'Dólar comercial (venda)' : ATIVOS[ativo].nome}</p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        {r.atual ? <p className="text-2xl font-semibold text-cafe">{valorDe(ativo, r.atual.valor)}</p>
+        {vivo ? <p className="text-2xl font-semibold text-cafe">{valorDe(ativo, vivo.valor)}</p> : r.atual ? <p className="text-2xl font-semibold text-cafe">{valorDe(ativo, r.atual.valor)}</p>
           : <p className="text-lg font-semibold">sem dados</p>}
         {acao}
       </div>
-      {r.atual && (
+      {vivo ? (
+        <>
+          <p className="mt-1 text-xs text-gray-600">Negociado em {horario(vivo.hora)} · Fonte: {vivo.fonte}</p>
+          {r.atual && <p className="mt-1 text-xs text-gray-600">PTAX de {formatarData(r.atual.data)}: {valorDe(ativo, r.atual.valor)}</p>}
+        </>
+      ) : r.atual && (
         <>
           <p className="text-sm">
             {r.variacao === null ? 'sem valor anterior' : `${sinal}${formatarNumero(r.variacao, 4)} (${sinal ? sinal.slice(2) : ''}${formatarNumero(r.variacaoPercentual)}%)`}
@@ -90,14 +105,11 @@ export function AtualizarDolar({ propriedadeId, aoAtualizar, compacto = false }:
     setEnviando(true);
     setMensagem('');
     try {
-      const r = await api<{ aviso: string | null; data: string | null; consultadoEm: string | null }>(
+      const r = await api<{ aviso: string | null; agora: DolarAgora | null }>(
         `/propriedades/${propriedadeId}/mercado/atualizar-dolar`, 'POST');
       await aoAtualizar();
-      if (r.aviso) setMensagem(r.aviso);
-      else if (r.data && r.consultadoEm) {
-        const hora = new Date(r.consultadoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        setMensagem(`Consultado às ${hora}. Último dólar publicado: ${formatarData(r.data)}.`);
-      }
+      const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      setMensagem(r.aviso ?? `Consultado às ${hora}.`);
     } catch (erro) {
       setMensagem((erro as Error).message);
     } finally {

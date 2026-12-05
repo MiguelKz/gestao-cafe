@@ -17,6 +17,7 @@ x-ambiente: &ambiente
   SMTP_URL: ${SMTP_URL:?defina o servidor de e-mail em .env.producao}
   EMAIL_REMETENTE: ${EMAIL_REMETENTE:?defina em .env.producao}
   UPLOAD_DIR: /dados/uploads
+  AWESOMEAPI_KEY: ${AWESOMEAPI_KEY:-}
   GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
   GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
   COTA_ARQUIVOS_MB: ${COTA_ARQUIVOS_MB:-2048}

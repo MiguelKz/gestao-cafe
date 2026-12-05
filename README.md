@@ -115,6 +115,7 @@ e `S3_TESTE_SECRET_KEY` apontando para um servidor de teste.
 | `POSTGRES_PASSWORD` | Senha do banco no Docker Compose |
 | `DEMO_SENHA` | Senha das contas de demonstração |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Ativam "Entrar com Google" ([como obter](docs/login-google.md)) |
+| `AWESOMEAPI_KEY` | Opcional. Dólar do momento (botão "Atualizar") sem o cache de 1 minuto da [AwesomeAPI](https://docs.awesomeapi.com.br) |
 | `COTA_ARQUIVOS_MB` | Espaço para anexos e fotos por proprietário (padrão 2048) |
 | `UPLOAD_DIR` | Pasta dos anexos (padrão `uploads/`; inclua no backup) |
 

@@ -25,11 +25,11 @@ export default function Mercado() {
       {dados.avisos.map((a) => <Aviso key={a} tom="info">{a}</Aviso>)}
       {falha && <Aviso>{falha}</Aviso>}
       <Aviso tom="info">
-        Cotação de referência não é preço de venda. O preço que você negociou fica em <strong>Vendas</strong>. Os valores são diários, não em tempo real.
+        Cotação de referência não é preço de venda. O preço que você negociou fica em <strong>Vendas</strong>. Os valores são diários; só o dólar pode ser consultado na hora, pelo botão <strong>Atualizar dólar</strong>. Cálculos e gráficos usam a PTAX.
       </Aviso>
       <AtualizarDolar propriedadeId={propriedade.id} aoAtualizar={recarregar} />
       <div className="grid gap-3 sm:grid-cols-3">
-        {series.map(([ativo, r]) => <CartaoCotacao key={ativo} ativo={ativo} resumo={r} />)}
+        {series.map(([ativo, r]) => <CartaoCotacao key={ativo} ativo={ativo} resumo={r} agora={ativo === 'DOLAR' ? dados.dolarAgora : null} />)}
       </div>
       {dados.futuroEmReais && (
         <Indicador rotulo="Futuro ICE convertido" valor={`${reais(dados.futuroEmReais)} por saca`} ajuda="Centavos de US$/lb × 132,2774 lb × PTAX. Não inclui diferencial, frete nem qualidade: não é preço ao produtor." />

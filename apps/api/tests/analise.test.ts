@@ -50,32 +50,44 @@ describe('cotações', () => {
     expect(r.cafe.atual).toBeNull();
   });
 
-  it('o botão consulta o dólar antes das 6 horas, mas não a cada clique', async () => {
-    let consultas = 0;
-    respostasDeFora.resposta = async () => {
-      consultas++;
-      return [bcb(diasAtras(1), '5.50'), ...(consultas > 1 ? [bcb(hoje(), '5.61')] : [])];
+  it('o botão traz o dólar do momento, sem repetir a consulta a cada clique', async () => {
+    const consultas = { agora: 0, ptax: 0 };
+    const instante = Date.now();
+    let preco = '5.7039';
+    respostasDeFora.resposta = async (url) => {
+      if (url.includes('awesomeapi')) {
+        consultas.agora++;
+        return { USDBRL: { bid: '5.7034', ask: preco, timestamp: String(Math.floor(instante / 1000)) } };
+      }
+      consultas.ptax++;
+      return [bcb(diasAtras(1), '5.50')];
     };
     const c = await cenario();
     const atualizar = async () => (await c.nav.post(`/api/propriedades/${c.p.id}/mercado/atualizar-dolar`).expect(200)).body;
-    await c.mercado();
-    // Logo depois de uma consulta, o clique não repete a chamada.
-    expect(await atualizar()).toMatchObject({ aviso: null, data: diasAtras(1) });
-    expect(consultas).toBe(1);
+    // Abrir a tela não consulta o valor do momento: só o botão.
+    expect((await c.mercado()).dolarAgora).toBeNull();
+    expect(consultas.agora).toBe(0);
 
-    // Passado o minuto (bem antes das 6 horas), consulta de novo.
-    esquecerTentativas();
-    await db.cotacao.updateMany({ data: { obtidaEm: new Date(Date.now() - 120_000) } });
-    expect(await atualizar()).toMatchObject({ aviso: null, data: hoje() });
-    expect(consultas).toBe(2);
-    expect((await c.mercado()).dolar.atual.valor).toBe('5.61');
+    expect(await atualizar()).toMatchObject({ aviso: null, agora: { valor: '5.7039', data: noBrasil(new Date(instante)) } });
+    preco = '5.7100';
+    expect((await atualizar()).agora.valor).toBe('5.7039');
+    expect(consultas.agora).toBe(1);
 
     esquecerTentativas();
-    await db.cotacao.updateMany({ data: { obtidaEm: new Date(0) } });
-    respostasDeFora.resposta = async () => {
-      throw new Error('fora do ar');
-    };
-    expect((await atualizar()).aviso).toContain('Não foi possível consultar');
+    expect((await atualizar()).agora.valor).toBe('5.71');
+    const r = await c.mercado();
+    expect(r.dolarAgora.valor).toBe('5.71');
+    // A PTAX e o histórico não se misturam com o valor do momento.
+    expect(r.dolar.atual.valor).toBe('5.5');
+    expect(r.dolar.historico).toHaveLength(1);
+
+    for (const ruim of [{}, { USDBRL: { ask: '0', timestamp: '1' } }, { USDBRL: { ask: 'abc', timestamp: 'x' } }]) {
+      esquecerTentativas();
+      respostasDeFora.resposta = async () => ruim;
+      const falha = await atualizar();
+      expect(falha.aviso).toContain('Não foi possível consultar');
+      expect(falha.agora.valor).toBe('5.71');
+    }
     // Quem não participa da propriedade não dispara consultas.
     const outro = await cenario();
     await outro.nav.post(`/api/propriedades/${c.p.id}/mercado/atualizar-dolar`).expect(404);
