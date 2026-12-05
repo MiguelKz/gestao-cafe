@@ -25,6 +25,18 @@ Não rode `banco:demo` em produção.
 **Satélite:** as variáveis `NEXT_PUBLIC_MAPA_*` entram no build; coloque-as em `apps/web/.env.production.local`
 e remova essa linha de exclusão do `.dockerignore`, ou ajuste o `Dockerfile` para recebê-las como argumentos.
 
+## Notificações no aparelho
+
+Cada pessoa liga em **Mensagens → Avisar neste aparelho**. Exige HTTPS (ou `localhost`), e o servidor precisa
+alcançar pela internet os serviços de push do Google, da Mozilla, da Microsoft e da Apple.
+
+As chaves que identificam o servidor são criadas no primeiro uso e guardadas no banco (entram no backup).
+Para fixá-las no ambiente, defina `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY` (`npx web-push generate-vapid-keys`).
+Trocar as chaves obriga todos a ligar os avisos de novo.
+
+O aviso leva o nome de quem escreveu, o nome da fazenda e o começo da mensagem, criptografados entre o servidor
+e o navegador, e pode aparecer na tela bloqueada. Sair da conta desliga os avisos do aparelho.
+
 ## Backup
 
 O serviço `backup` grava uma vez por dia, em `backups/`, o banco e os arquivos, e guarda 14 dias (`MANTER_DIAS`).
@@ -64,6 +76,7 @@ Isso não é conformidade completa. Antes de ter clientes, com um advogado:
 
 - Publicar política de privacidade e termos de uso (o sistema não tem essas páginas).
 - Definir bases legais, prazos de guarda e quem responde como encarregado.
+- Informar na política que as notificações são entregues por serviços do Google, Mozilla, Microsoft ou Apple.
 - Revisar o que fica após uma exclusão: registros financeiros de propriedades de terceiros, sem o nome;
   textos livres (observações, motivos) que alguém tenha digitado com nomes; e as cópias de backup, até expirarem.
 
@@ -74,6 +87,7 @@ Isso não é conformidade completa. Antes de ter clientes, com um advogado:
 - O limite de tentativas e o resumo por e-mail supõem uma só instância da API.
 - Anexos não passam por antivírus.
 - Avisos por WhatsApp não foram feitos: exigem a API oficial, paga, com modelos aprovados.
-- Mensagens: o aviso no aparelho só aparece com o sistema aberto (não há notificação com ele fechado),
-  só há texto, e a tela precisa de internet.
+- Mensagens: só há texto, e a tela precisa de internet.
+- Notificações com o sistema fechado: testadas só no Edge, num computador. Não testadas em celular,
+  Chrome, Firefox ou Safari. No iPhone, o sistema precisa estar na tela de início.
 - O modo campo não foi testado num celular real.

@@ -8,6 +8,7 @@ import { Botao, Carregando } from '@/components/ui';
 import { api } from '@/lib/api';
 import { limparPacote } from '@/lib/campo';
 import { useConversas } from '@/lib/mensagens';
+import { esquecerPush, retomarPush } from '@/lib/push';
 import type { Usuario } from '@/lib/tipos';
 import { useDados } from '@/lib/useDados';
 
@@ -65,6 +66,10 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
     window.addEventListener('avisos-lidos', ouvir);
     return () => window.removeEventListener('avisos-lidos', ouvir);
   }, [caminho, atualizarAvisos]);
+  const usuarioId = usuario?.id;
+  useEffect(() => {
+    if (usuarioId) void retomarPush(usuarioId).catch(() => {});
+  }, [usuarioId]);
   if (!usuario) return <div className="p-4"><Carregando erro={erro} tentar={recarregar} /></div>;
 
   return (
@@ -102,6 +107,7 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
               onClick={async () => {
                 await api('/auth/sair', 'POST');
                 await limparPacote().catch(() => {});
+                await esquecerPush().catch(() => {});
                 rota.replace('/entrar');
               }}
             >

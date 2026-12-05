@@ -1,7 +1,8 @@
 'use client';
-import { ArrowLeft, BellRing, Check, CheckCheck, Send } from 'lucide-react';
+import { ArrowLeft, Check, CheckCheck, Send } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { type FormEvent, Suspense, useEffect, useRef, useState } from 'react';
+import { AvisosAparelho } from '@/components/AvisosAparelho';
 import { Aviso, Botao, Carregando, Vazio } from '@/components/ui';
 import { api } from '@/lib/api';
 import { type Conversa, useAtualizacao, useConversas } from '@/lib/mensagens';
@@ -26,11 +27,6 @@ function Mensagens() {
   const propriedade = parametros.get('propriedade');
   const com = parametros.get('com');
   const aberta = conversas?.find((c) => c.propriedadeId === propriedade && c.integranteId === com);
-  const [permissao, setPermissao] = useState<string>('indisponivel');
-  useEffect(() => {
-    if (typeof Notification !== 'undefined') setPermissao(Notification.permission);
-  }, []);
-
   if (!conversas) return <Carregando erro={erro} tentar={recarregar} />;
   // Vindo do menu de uma fazenda, mostra as conversas dela primeiro.
   const lista = [...conversas].sort((a, b) => Number(b.propriedadeId === propriedade) - Number(a.propriedadeId === propriedade));
@@ -40,12 +36,7 @@ function Mensagens() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-3xl font-bold text-mata">Mensagens</h1>
-        {permissao === 'default' && (
-          <Botao tipo="secundario" onClick={async () => setPermissao(await Notification.requestPermission())}>
-            <BellRing className="mr-2 inline size-4" aria-hidden="true" />
-            Avisar neste aparelho
-          </Botao>
-        )}
+        <AvisosAparelho />
       </div>
 
       {conversas.length === 0 ? (

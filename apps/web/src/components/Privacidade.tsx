@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { limparPacote } from '@/lib/campo';
+import { esquecerPush } from '@/lib/push';
 import { useDados } from '@/lib/useDados';
 import { Formulario } from './Formulario';
 import { Aviso, Botao, Cartao } from './ui';
@@ -51,6 +52,7 @@ export function Privacidade({ demonstracao }: { demonstracao: boolean }) {
             enviar={async (c) => {
               await api('/eu/excluir', 'POST', c);
               await limparPacote().catch(() => {});
+              await esquecerPush().catch(() => {});
               location.assign('/entrar');
             }}
           />

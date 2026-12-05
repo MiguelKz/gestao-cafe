@@ -48,13 +48,14 @@ model Usuario {
 }
 
 model Sessao {
-  id         String    @id @default(uuid())
+  id         String          @id @default(uuid())
   usuarioId  String
-  usuario    Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  tokenHash  String    @unique
+  usuario    Usuario         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tokenHash  String          @unique
   expiraEm   DateTime
   revogadaEm DateTime?
-  criadaEm   DateTime  @default(now())
+  criadaEm   DateTime        @default(now())
+  inscricoes InscricaoPush[]
 
   @@index([usuarioId])
 }
@@ -596,4 +597,23 @@ model Mensagem {
   lidaEm        DateTime?
 
   @@index([propriedadeId, integranteId, criadaEm])
+}
+
+/// Aparelho que recebe notificações enquanto a sessão estiver aberta.
+model InscricaoPush {
+  id       String   @id @default(uuid())
+  sessaoId String
+  sessao   Sessao   @relation(fields: [sessaoId], references: [id], onDelete: Cascade)
+  endpoint String   @unique
+  p256dh   String
+  auth     String
+  criadaEm DateTime @default(now())
+
+  @@index([sessaoId])
+}
+
+/// Valores gerados pelo próprio servidor, como as chaves de notificação.
+model Configuracao {
+  chave String @id
+  valor String
 }

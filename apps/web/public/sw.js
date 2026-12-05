@@ -1,4 +1,5 @@
-// Mantém o aplicativo de campo abrindo sem internet. Dados da API nunca são guardados aqui.
+// Mantém o aplicativo de campo abrindo sem internet e mostra as notificações.
+// Dados da API nunca são guardados aqui.
 const CACHE = 'campo-v2';
 
 async function guardarAplicativo() {
@@ -25,6 +26,34 @@ self.addEventListener('activate', (e) =>
       .then(() => self.clients.claim()),
   ),
 );
+
+self.addEventListener('push', (e) => {
+  const aviso = e.data?.json();
+  if (!aviso) return;
+  e.waitUntil(
+    self.registration.showNotification(aviso.titulo, {
+      body: aviso.corpo,
+      icon: '/icone-192.png',
+      tag: aviso.etiqueta,
+      // Outra mensagem na mesma conversa volta a tocar.
+      renotify: true,
+      data: { url: aviso.url },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const destino = new URL(e.notification.data?.url ?? '/mensagens', location.origin);
+  // Só abre telas do próprio sistema.
+  if (destino.origin !== location.origin) return;
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((janelas) => {
+      const aberta = janelas.find((j) => j.url === destino.href);
+      return aberta ? aberta.focus() : self.clients.openWindow(destino.href);
+    }),
+  );
+});
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);

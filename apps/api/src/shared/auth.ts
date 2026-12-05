@@ -63,6 +63,8 @@ export async function renovarSessao(req: Request, res: Response) {
 export async function encerrarSessao(req: Request, res: Response) {
   const token: string | undefined = req.cookies?.renovacao;
   if (token) {
+    // Sair também desliga as notificações deste aparelho.
+    await db.inscricaoPush.deleteMany({ where: { sessao: { tokenHash: hashToken(token) } } });
     await db.sessao.updateMany({ where: { tokenHash: hashToken(token) }, data: { revogadaEm: new Date() } });
   }
   res.clearCookie('acesso', { ...opcoesCookie, path: '/' });

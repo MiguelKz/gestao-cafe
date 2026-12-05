@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { inscricaoAtual } from './push';
 import { useDados } from './useDados';
 
 export interface Conversa {
@@ -25,10 +26,12 @@ export function useAtualizacao(recarregar: () => unknown, segundos: number) {
   }, [recarregar, segundos]);
 }
 
-/** Aviso do próprio aparelho. Só aparece com permissão e com o sistema aberto. */
+/** Aviso do próprio aparelho para quem não tem as notificações push ligadas. */
 async function avisarAparelho(titulo: string, corpo: string) {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   try {
+    // Com o push ligado, o service worker já avisa.
+    if (await inscricaoAtual()) return;
     const registro = await navigator.serviceWorker?.getRegistration();
     // No celular, o navegador só aceita avisos emitidos pelo service worker.
     if (registro) await registro.showNotification(titulo, { body: corpo, icon: '/icone-192.png', tag: 'mensagens' });

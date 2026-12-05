@@ -1,8 +1,11 @@
 import request from 'supertest';
 import { criarApp } from '../src/app';
 import type { Mensagem } from '../src/shared/email';
+import type { AvisoPush } from '../src/shared/push';
 
 export const caixaDeSaida: Mensagem[] = [];
+export const pushes: (AvisoPush & { endpoint: string })[] = [];
+export const respostasDePush = new Map<string, number>();
 export const respostasDeFora = {
   resposta: async (_url: string): Promise<unknown> => {
     throw new Error('sem rede nos testes');
@@ -13,6 +16,11 @@ export const app = criarApp({
     caixaDeSaida.push(m);
   },
   limiteAuth: 10_000,
+  enviarPush: async (inscricao, aviso) => {
+    pushes.push({ endpoint: inscricao.endpoint, ...aviso });
+    const erro = respostasDePush.get(inscricao.endpoint);
+    if (erro) throw Object.assign(new Error('recusado'), { statusCode: erro });
+  },
   buscarJson: async (url) => respostasDeFora.resposta(url),
 });
 

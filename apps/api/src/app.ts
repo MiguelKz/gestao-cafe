@@ -17,6 +17,7 @@ import { rotasMaquinas } from './modules/maquinas';
 import { rotasMercado } from './modules/mercado';
 import { rotasNotificacoes } from './modules/notificacoes';
 import { rotasPrivacidade } from './modules/privacidade';
+import { rotasPush } from './modules/push';
 import { rotasRelatorios } from './modules/relatorios';
 import { rotasPropriedades } from './modules/propriedades';
 import { rotasSafras } from './modules/safras';
@@ -24,9 +25,10 @@ import { protegerCsrf } from './shared/auth';
 import { db } from './shared/db';
 import { buscarJsonHttp, type BuscarJson } from './shared/cotacoes';
 import type { Enviar } from './shared/email';
+import { enviarPushReal, type EnviarPush } from './shared/push';
 import { naoEncontrado, tratarErros } from './shared/erros';
 
-export function criarApp({ enviar, limiteAuth = 30, buscarJson = buscarJsonHttp }: { enviar: Enviar; limiteAuth?: number; buscarJson?: BuscarJson }) {
+export function criarApp({ enviar, limiteAuth = 30, buscarJson = buscarJsonHttp, enviarPush = enviarPushReal }: { enviar: Enviar; limiteAuth?: number; buscarJson?: BuscarJson; enviarPush?: EnviarPush }) {
   const app = express();
   app.set('trust proxy', ['loopback', 'uniquelocal']);
   app.use(helmet());
@@ -39,7 +41,7 @@ export function criarApp({ enviar, limiteAuth = 30, buscarJson = buscarJsonHttp 
   app.use(cookieParser());
   app.use('/api', protegerCsrf, rotasAuth(enviar, limiteAuth), rotasEquipe(enviar), rotasPropriedades(), rotasSafras(), rotasLancamentos(), rotasAnexos(), rotasIndicadores(),
     rotasMaoDeObra(), rotasMaquinas(), rotasAtividades(), rotasFotos(), rotasMapa(),
-    rotasMercado(buscarJson), rotasAnalise(), rotasRelatorios(), rotasNotificacoes(), rotasPrivacidade(), rotasMensagens());
+    rotasMercado(buscarJson), rotasAnalise(), rotasRelatorios(), rotasNotificacoes(), rotasPrivacidade(), rotasMensagens(enviarPush), rotasPush());
   app.use(() => {
     throw naoEncontrado();
   });

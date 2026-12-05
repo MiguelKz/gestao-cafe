@@ -29,5 +29,10 @@ export const config = {
         region: process.env.S3_REGION || 'us-east-1',
       }
     : null,
+  /** Opcional: sem isto, as chaves são criadas e guardadas no banco. */
+  vapid:
+    process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY
+      ? { publicKey: process.env.VAPID_PUBLIC_KEY, privateKey: process.env.VAPID_PRIVATE_KEY }
+      : null,
   producao: process.env.NODE_ENV === 'production',
 };

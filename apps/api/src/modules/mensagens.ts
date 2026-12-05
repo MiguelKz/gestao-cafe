@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { exigirLogin } from '../shared/auth';
 import { db } from '../shared/db';
 import { ErroApp, naoEncontrado } from '../shared/erros';
+import { notificar, type EnviarPush } from '../shared/push';
 
 const mensagemSchema = z.object({
   texto: z.string().trim().min(1, 'Escreva a mensagem').max(2000, 'Mensagem longa demais'),
@@ -86,7 +87,23 @@ export async function conversasDe(usuarioId: string) {
   );
 }
 
-export function rotasMensagens() {
+/** Avisa o outro lado da conversa: o integrante escreve para os donos, e vice-versa. */
+async function avisarDestinatarios(enviarPush: EnviarPush, propriedadeId: string, integranteId: string, autorId: string, texto: string) {
+  const [autor, propriedade, donos] = await Promise.all([
+    db.usuario.findUniqueOrThrow({ where: { id: autorId }, select: { nome: true } }),
+    db.propriedade.findUniqueOrThrow({ where: { id: propriedadeId }, select: { nome: true } }),
+    db.membro.findMany({ where: { propriedadeId, perfil: 'PROPRIETARIO' }, select: { usuarioId: true } }),
+  ]);
+  const destinatarios = (autorId === integranteId ? donos.map((d) => d.usuarioId) : [integranteId]).filter((id) => id !== autorId);
+  await notificar(enviarPush, destinatarios, {
+    titulo: `${autor.nome} · ${propriedade.nome}`,
+    corpo: texto.length > 120 ? `${texto.slice(0, 117)}...` : texto,
+    url: `/mensagens?propriedade=${propriedadeId}&com=${integranteId}`,
+    etiqueta: `conversa-${propriedadeId}-${integranteId}`,
+  });
+}
+
+export function rotasMensagens(enviarPush: EnviarPush) {
   const rotas = Router();
   const limitarEnvio = rateLimit({
     windowMs: 60_000, limit: 60, standardHeaders: 'draft-8', legacyHeaders: false,
@@ -123,6 +140,10 @@ export function rotasMensagens() {
     const { texto } = mensagemSchema.parse(req.body);
     const m = await db.mensagem.create({ data: { propriedadeId, integranteId, autorId: req.usuarioId, texto } });
     res.status(201).json({ id: m.id });
+    // Depois de responder: um serviço de push lento não atrasa quem escreveu.
+    void avisarDestinatarios(enviarPush, propriedadeId, integranteId, req.usuarioId, texto).catch((erro) =>
+      console.error('Falha ao notificar:', erro.message),
+    );
   });
 
   rotas.post('/propriedades/:id/conversas/:integranteId/lidas', exigirLogin, async (req, res) => {
