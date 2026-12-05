@@ -219,9 +219,8 @@ function MercadoResumo({ id }: { id: string }) {
     <Cartao titulo="Mercado" acoes={<Link className="text-cafe underline" href={`/propriedades/${id}/mercado`}>Ver histórico</Link>}>
       <div className="grid gap-3 sm:grid-cols-2">
         <CartaoCotacao ativo="CAFE_FISICO" resumo={m.cafe} />
-        <CartaoCotacao ativo="DOLAR" resumo={m.dolar} />
+        <CartaoCotacao ativo="DOLAR" resumo={m.dolar} acao={<AtualizarDolar compacto propriedadeId={id} aoAtualizar={recarregar} />} />
       </div>
-      <div className="mt-3"><AtualizarDolar propriedadeId={id} aoAtualizar={recarregar} /></div>
       {m.cafe.historico.length > 0 && <div className="mt-4"><HistoricoCotacao ativo="CAFE_FISICO" resumo={m.cafe} dias={30} /></div>}
     </Cartao>
   );

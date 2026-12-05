@@ -1,6 +1,7 @@
 'use client';
 import { ATIVOS, type Ativo, formatarData, formatarNumero, type Ponto, PERIODOS, type resumirCotacao } from '@cafe/shared';
-import { useState } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
 import { Line, LineChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '@/lib/api';
 import { reais } from '@/lib/formatos';
@@ -20,16 +21,18 @@ export const valorDe = (ativo: Ativo, v: string | null) =>
         : reais(v);
 
 /** Valor atual com variação, fonte e data. Nunca é apresentado como tempo real. */
-export function CartaoCotacao({ ativo, resumo: r }: { ativo: Ativo; resumo: Resumo }) {
+export function CartaoCotacao({ ativo, resumo: r, acao }: { ativo: Ativo; resumo: Resumo; acao?: ReactNode }) {
   const sinal = Number(r.variacao ?? 0) > 0 ? '▲ +' : Number(r.variacao ?? 0) < 0 ? '▼ ' : '';
   return (
     <div className="rounded border border-linha bg-white p-3">
       <p className="text-sm text-gray-600">{ATIVOS[ativo].nome}</p>
-      {!r.atual ? (
-        <p className="text-lg font-semibold">sem dados</p>
-      ) : (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        {r.atual ? <p className="text-2xl font-semibold text-cafe">{valorDe(ativo, r.atual.valor)}</p>
+          : <p className="text-lg font-semibold">sem dados</p>}
+        {acao}
+      </div>
+      {r.atual && (
         <>
-          <p className="text-2xl font-semibold text-cafe">{valorDe(ativo, r.atual.valor)}</p>
           <p className="text-sm">
             {r.variacao === null ? 'sem valor anterior' : `${sinal}${formatarNumero(r.variacao, 4)} (${sinal ? sinal.slice(2) : ''}${formatarNumero(r.variacaoPercentual)}%)`}
           </p>
@@ -73,8 +76,13 @@ export function HistoricoCotacao({ ativo, resumo: r, dias }: { ativo: Ativo; res
   );
 }
 
-/** Consulta o dólar no Banco Central sem recarregar a página. */
-export function AtualizarDolar({ propriedadeId, aoAtualizar }: { propriedadeId: string; aoAtualizar: () => Promise<unknown> }) {
+/**
+ * Consulta o dólar no Banco Central sem recarregar a página.
+ * `compacto`: botão pequeno para ficar ao lado do valor, com a mensagem na linha de baixo.
+ */
+export function AtualizarDolar({ propriedadeId, aoAtualizar, compacto = false }: {
+  propriedadeId: string; aoAtualizar: () => Promise<unknown>; compacto?: boolean;
+}) {
   const [enviando, setEnviando] = useState(false);
   const [mensagem, setMensagem] = useState('');
 
@@ -97,6 +105,18 @@ export function AtualizarDolar({ propriedadeId, aoAtualizar }: { propriedadeId: 
     }
   }
 
+  if (compacto) {
+    return (
+      <>
+        <button type="button" onClick={atualizar} disabled={enviando} aria-label="Atualizar dólar" title="Atualizar dólar"
+          className="inline-flex min-h-8 items-center gap-1 rounded border border-linha bg-areia px-2 text-xs font-medium text-cafe hover:bg-crema disabled:opacity-60">
+          <RefreshCw className={`size-3.5 ${enviando ? 'animate-spin' : ''}`} aria-hidden="true" />
+          Atualizar
+        </button>
+        <p role="status" className="basis-full text-xs text-gray-600 empty:hidden">{mensagem}</p>
+      </>
+    );
+  }
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Botao tipo="secundario" onClick={atualizar} disabled={enviando}>
