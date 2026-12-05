@@ -89,14 +89,14 @@ export default function Campo() {
 
   return (
     <main className="mx-auto max-w-xl space-y-4 p-4 text-lg">
-      <header className="rounded-xl bg-mata-escura p-4 text-white">
+      <header className="border-b-2 border-mata pb-3">
         <p className="text-xl font-bold">Café Campo</p>
         {pacote && <p className="text-base">{pacote.usuario.nome}{pacote.usuario.demonstracao && ' · DEMONSTRAÇÃO (dados fictícios)'}</p>}
         <p role="status" className="mt-2 text-base">
           {conexao === 'ok' ? '● Conectado' : conexao === 'sem-conexao' ? '○ Sem conexão: seus registros ficam no aparelho' : '○ Sessão encerrada'}
           {fila.length > 0 && ` · ${fila.length} não enviado(s)`}
         </p>
-        {pacote && <p className="text-sm text-green-100">Dados baixados em {new Date(pacote.geradoEm).toLocaleString('pt-BR')}</p>}
+        {pacote && <p className="text-sm text-gray-600">Dados baixados em {new Date(pacote.geradoEm).toLocaleString('pt-BR')}</p>}
         <div className="mt-2 flex gap-2">
           <Botao tipo="secundario" disabled={sincronizando} onClick={() => atualizar()}>{sincronizando ? 'Sincronizando…' : 'Sincronizar agora'}</Botao>
           <Link href="/mensagens" className="inline-flex min-h-11 items-center px-2 text-base underline">Mensagens</Link>
@@ -110,7 +110,7 @@ export default function Campo() {
       )}
 
       {fila.length > 0 && (
-        <section className="rounded-xl border-2 border-amber-400 bg-amber-50 p-4">
+        <section className="rounded border-2 border-amber-400 bg-amber-50 p-4">
           <h2 className="font-semibold">Ainda não enviado</h2>
           <ul className="mt-2 space-y-2 text-base">
             {fila.map((e) => (
@@ -158,13 +158,13 @@ function Propriedade({ propriedade: p, fila, registrar }: { propriedade: Proprie
 
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-bold text-mata">{p.nome}</h2>
+      <h2 className="text-lg font-semibold">{p.nome}</h2>
       {abertas.length === 0 && <Vazio>Nenhum serviço pendente.</Vazio>}
       {abertas.map((a) => <Servico key={a.id} atividade={a} propriedade={p} naFila={naFila(a.id)} registrar={registrar} />)}
 
       {p.safraId && (
         lancando ? (
-          <div className="rounded-xl border border-linha bg-white p-4">
+          <div className="rounded border border-linha bg-white p-4">
             <Formulario
               rotulo="Guardar horas"
               inicial={{ data: hoje() }}
@@ -182,7 +182,7 @@ function Propriedade({ propriedade: p, fila, registrar }: { propriedade: Proprie
       )}
 
       {p.talhoes.length > 0 && (
-        <details className="rounded-xl border border-linha bg-white p-4">
+        <details className="rounded border border-linha bg-white p-4">
           <summary className="font-semibold">Meus talhões ({p.talhoes.length})</summary>
           <ul className="mt-2 text-base">
             {p.talhoes.map((t) => <li key={t.id}><strong>{t.codigo}</strong> — {t.nome} · {formatarNumero(t.area)} ha · {t.variedade}</li>)}
@@ -190,7 +190,7 @@ function Propriedade({ propriedade: p, fila, registrar }: { propriedade: Proprie
         </details>
       )}
       {concluidas.length > 0 && (
-        <details className="rounded-xl border border-linha bg-white p-4">
+        <details className="rounded border border-linha bg-white p-4">
           <summary className="font-semibold">Concluídos recentes ({concluidas.length})</summary>
           <div className="mt-2 space-y-3">
             {concluidas.map((a) => <Servico key={a.id} atividade={a} propriedade={p} naFila={naFila(a.id)} registrar={registrar} />)}
@@ -219,8 +219,8 @@ function Servico({ atividade: a, propriedade: p, naFila, registrar }: {
   }
 
   return (
-    <article className="rounded-xl border border-linha bg-white p-4">
-      <p className="text-xl font-semibold text-mata">{a.nome}</p>
+    <article className="rounded border border-linha bg-white p-4">
+      <p className="text-lg font-semibold">{a.nome}</p>
       <p className="text-base">{TIPOS_ATIVIDADE[a.tipo]}{a.talhao && ` · ${a.talhao.codigo} — ${a.talhao.nome}`}</p>
       <p className="text-base">
         {a.atrasada && !concluida && <strong className="text-red-800">⚠ Atrasada · </strong>}

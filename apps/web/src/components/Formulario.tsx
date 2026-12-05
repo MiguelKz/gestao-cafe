@@ -77,7 +77,7 @@ export function Formulario({
     }
   }
 
-  const classe = 'mt-1 w-full rounded-xl border bg-white px-3 py-2 min-h-11';
+  const classe = 'mt-1 w-full rounded border bg-white px-3 py-2 min-h-11';
 
   return (
     <form onSubmit={aoEnviar} noValidate className="space-y-4">
@@ -109,7 +109,7 @@ export function Formulario({
             <div key={campo.nome} className={campo.tipo === 'area' ? 'sm:col-span-2' : ''}>
               <label htmlFor={comum.id} className="text-sm font-medium">
                 {campo.rotulo}
-                {campo.obrigatorio && <span className="text-terra"> *</span>}
+                {campo.obrigatorio && <span className="text-gray-600"> *</span>}
               </label>
               {campo.tipo === 'selecao' ? (
                 <select {...comum}>

@@ -1,5 +1,5 @@
 'use client';
-import { Bell, LogOut, MessageCircle, Sprout, UserRound } from 'lucide-react';
+import { Bell, MessageCircle, Sprout, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -23,8 +23,8 @@ const MENU = [
 function ConfirmeEmail({ email, aoConferir }: { email: string; aoConferir: () => Promise<void> }) {
   const [mensagem, setMensagem] = useState('');
   return (
-    <div className="space-y-3 rounded-xl border border-linha bg-white p-5">
-      <h1 className="text-xl font-semibold text-mata">Confirme o seu e-mail</h1>
+    <div className="space-y-3 rounded border border-linha bg-white p-5">
+      <h1 className="text-lg font-semibold">Confirme o seu e-mail</h1>
       <p>Enviamos um link para <strong>{email}</strong>. Abra-o para liberar o sistema.</p>
       {mensagem && <p role="status" className="text-sm">{mensagem}</p>}
       <div className="flex flex-wrap gap-2">
@@ -74,8 +74,8 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen">
-      <header className="bg-mata-escura text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+      <header className="border-b border-linha bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 px-4 pt-2 sm:py-0">
           <Link href="/propriedades"><Marca /></Link>
           <nav aria-label="Principal" className="order-last w-full sm:order-none sm:w-auto">
             <ul className="grid grid-cols-4 gap-1 sm:flex">
@@ -84,15 +84,15 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
                   <Link
                     href={href}
                     aria-current={caminho.startsWith(href) ? 'page' : undefined}
-                    className="relative flex min-h-12 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1 text-xs font-medium hover:bg-white/10 aria-[current=page]:bg-white/15 sm:min-h-11 sm:flex-row sm:gap-2 sm:px-3 sm:text-sm"
+                    className="relative flex min-h-12 flex-col items-center justify-center gap-0.5 whitespace-nowrap border-b-2 border-transparent px-1 text-xs text-gray-700 hover:text-black aria-[current=page]:border-mata aria-[current=page]:font-semibold aria-[current=page]:text-black sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm"
                   >
-                    <Icone className="size-4" aria-hidden="true" />
+                    <Icone className="size-4 sm:hidden" aria-hidden="true" />
                     {rotulo}
                     {href === '/mensagens' && conversas.novas > 0 && (
-                      <span className="absolute right-2 top-0 rounded-full bg-ouro px-1.5 text-xs font-bold text-torra sm:static sm:px-2" aria-label={`${conversas.novas} mensagens novas`}>{conversas.novas}</span>
+                      <span className="absolute right-2 top-0 rounded-sm bg-cereja px-1.5 text-xs font-semibold text-white sm:static" aria-label={`${conversas.novas} mensagens novas`}>{conversas.novas}</span>
                     )}
                     {href === '/notificacoes' && novos > 0 && (
-                      <span className="absolute right-2 top-0 rounded-full bg-ouro px-1.5 text-xs font-bold text-torra sm:static sm:px-2" aria-label={`${novos} não lidos`}>{novos}</span>
+                      <span className="absolute right-2 top-0 rounded-sm bg-cereja px-1.5 text-xs font-semibold text-white sm:static" aria-label={`${novos} não lidos`}>{novos}</span>
                     )}
                   </Link>
                 </li>
@@ -100,10 +100,10 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
             </ul>
           </nav>
           <div className="ml-auto flex items-center gap-3">
-            <span className="hidden text-sm text-green-100 md:block">{usuario.nome}</span>
+            <span className="hidden text-sm text-gray-600 md:block">{usuario.nome}</span>
             <button
               type="button"
-              className="flex min-h-11 items-center gap-2 rounded-xl border border-white/30 px-3 text-sm font-medium hover:bg-white/10"
+              className="min-h-11 px-1 text-sm text-gray-700 underline hover:text-black"
               onClick={async () => {
                 await api('/auth/sair', 'POST');
                 await limparPacote().catch(() => {});
@@ -111,14 +111,14 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
                 rota.replace('/entrar');
               }}
             >
-              <LogOut className="size-4" aria-hidden="true" /> Sair
+              Sair
             </button>
           </div>
         </div>
       </header>
       {usuario.demonstracao && (
-        <p className="bg-ouro px-4 py-1.5 text-center text-sm font-bold text-torra">
-          DEMONSTRAÇÃO — todos os dados são fictícios
+        <p className="border-b border-amber-300 bg-amber-50 px-4 py-1 text-center text-sm text-amber-900">
+          Demonstração: todos os dados são fictícios.
         </p>
       )}
       <main className="mx-auto max-w-7xl space-y-5 p-4 md:p-6">

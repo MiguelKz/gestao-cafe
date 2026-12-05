@@ -1,12 +1,10 @@
 'use client';
 import { formatarNumero } from '@cafe/shared';
-import { MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { camposPropriedade } from '@/components/campos';
 import { Formulario } from '@/components/Formulario';
-import { Paisagem } from '@/components/Marca';
 import { Botao, Carregando, Cartao, Vazio } from '@/components/ui';
 import { api } from '@/lib/api';
 import { NOMES, type Propriedade } from '@/lib/tipos';
@@ -22,8 +20,7 @@ export default function Propriedades() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-bold text-mata">{arquivadas ? 'Propriedades arquivadas' : 'Propriedades'}</h1>
-          <p className="text-gray-600">Escolha a fazenda para ver custos, serviços e produção.</p>
+          <h1 className="text-2xl font-bold">{arquivadas ? 'Propriedades arquivadas' : 'Propriedades'}</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <Botao tipo="secundario" onClick={() => setArquivadas(!arquivadas)}>
@@ -51,18 +48,14 @@ export default function Propriedades() {
           {arquivadas ? 'Nenhuma propriedade arquivada.' : 'Você ainda não tem propriedades. Toque em “Nova propriedade” para começar.'}
         </Vazio>
       ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="divide-y divide-linha rounded border border-linha bg-white">
           {dados.map((p) => (
             <li key={p.id}>
-              <Link href={`/propriedades/${p.id}`} className="block overflow-hidden rounded-2xl border border-linha bg-white shadow-sm shadow-torra/5 transition hover:-translate-y-0.5 hover:border-folha hover:shadow-lg">
-                <Paisagem className="h-28 w-full" />
-                <span className="block p-4">
-                  <span className="block font-titulo text-xl font-bold text-mata">{p.nome}</span>
-                  <span className="flex items-center gap-1 text-sm text-gray-600"><MapPin className="size-4" aria-hidden="true" />{p.municipio} – {p.uf}</span>
-                  <span className="mt-3 inline-block rounded-full bg-broto px-3 py-1 text-sm font-medium text-mata">
-                    {p.areaCafe && `${formatarNumero(p.areaCafe)} ha de café · `}{NOMES.perfil[p.perfil]}
-                  </span>
-                </span>
+              <Link href={`/propriedades/${p.id}`} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 px-4 py-3 hover:bg-broto">
+                <span className="min-w-52 flex-1 font-semibold text-mata underline">{p.nome}</span>
+                <span className="text-sm">{p.municipio} – {p.uf}</span>
+                <span className="text-sm text-gray-600">{p.areaCafe && `${formatarNumero(p.areaCafe)} ha de café`}</span>
+                <span className="text-sm text-gray-600">{NOMES.perfil[p.perfil]}</span>
               </Link>
             </li>
           ))}

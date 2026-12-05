@@ -1,27 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --color-mata: #1d4a33;
-  --color-mata-escura: #12301f;
-  --color-folha: #4c8c3f;
-  --color-broto: #e8f1e2;
-  --color-terra: #8a5a3b;
-  --color-torra: #4a2e1f;
+  /* Um verde para ações; o resto é neutro. */
+  --color-mata: #1f5c3d;
+  --color-mata-escura: #17462e;
+  --color-folha: #1f5c3d;
+  --color-broto: #eef1ef;
   --color-cereja: #a8322d;
-  --color-ouro: #e9b949;
-  --color-areia: #f7f3ea;
-  --color-linha: #e6ded0;
-  --font-titulo: Georgia, "Times New Roman", serif;
+  --color-areia: #f5f6f5;
+  --color-linha: #d8dcd9;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
 }
 
 body {
   background: var(--color-areia);
-  color: #22261f;
-}
-
-h1,
-h2 {
-  font-family: var(--font-titulo);
+  color: #1b1f1d;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 :focus-visible {

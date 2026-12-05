@@ -101,7 +101,7 @@ export default function Funcionarios() {
       </Cartao>
 
       {!!arquivados.dados?.length && (
-        <details className="rounded-xl border border-linha bg-white p-4">
+        <details className="rounded border border-linha bg-white p-4">
           <summary className="font-semibold text-mata">Arquivados ({arquivados.dados.length})</summary>
           <ul className="mt-3 space-y-2">
             {arquivados.dados.map((a) => (

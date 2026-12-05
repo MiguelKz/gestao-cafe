@@ -35,7 +35,7 @@ function Mensagens() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-3xl font-bold text-mata">Mensagens</h1>
+        <h1 className="text-2xl font-bold">Mensagens</h1>
         <AvisosAparelho />
       </div>
 
@@ -52,7 +52,7 @@ function Mensagens() {
                   type="button"
                   onClick={() => abrir(c)}
                   aria-current={aberta === c ? 'true' : undefined}
-                  className="w-full rounded-2xl border border-linha bg-white p-3 text-left shadow-sm hover:border-folha aria-[current=true]:border-mata aria-[current=true]:bg-broto"
+                  className="w-full rounded border border-linha bg-white p-3 text-left hover:border-folha aria-[current=true]:border-mata aria-[current=true]:bg-broto"
                 >
                   <span className="flex items-center justify-between gap-2">
                     <strong className="truncate text-mata">{c.nome}</strong>
@@ -124,9 +124,9 @@ function Thread({ conversa: c, aoMudar, voltar }: { conversa: Conversa; aoMudar:
   }
 
   return (
-    <section aria-label={`Conversa com ${c.nome}`} className="flex flex-col overflow-hidden rounded-2xl border border-linha bg-white shadow-sm">
+    <section aria-label={`Conversa com ${c.nome}`} className="flex flex-col overflow-hidden rounded border border-linha bg-white">
       <header className="flex items-center gap-2 border-b border-linha p-3">
-        <button type="button" onClick={voltar} aria-label="Voltar para as conversas" className="min-h-11 rounded-xl px-2 md:hidden">
+        <button type="button" onClick={voltar} aria-label="Voltar para as conversas" className="min-h-11 rounded px-2 md:hidden">
           <ArrowLeft className="size-5" aria-hidden="true" />
         </button>
         <div>
@@ -140,10 +140,10 @@ function Thread({ conversa: c, aoMudar, voltar }: { conversa: Conversa; aoMudar:
         ) : (
           dados.map((m) => (
             <div key={m.id} className={`flex ${m.minha ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.minha ? 'rounded-br-sm bg-mata text-white' : 'rounded-bl-sm border border-linha bg-white'}`}>
-                {!m.minha && <p className="text-xs font-semibold text-terra">{m.autor}</p>}
+              <div className={`max-w-[85%] rounded px-4 py-2 ${m.minha ? 'rounded-br-sm bg-mata text-white' : 'rounded-bl-sm border border-linha bg-white'}`}>
+                {!m.minha && <p className="text-xs font-semibold text-gray-600">{m.autor}</p>}
                 <p className="whitespace-pre-wrap break-words">{m.texto}</p>
-                <p className={`mt-1 flex items-center justify-end gap-1 text-[0.7rem] ${m.minha ? 'text-green-100' : 'text-gray-500'}`}>
+                <p className={`mt-1 flex items-center justify-end gap-1 text-[0.7rem] ${m.minha ? 'text-white/80' : 'text-gray-500'}`}>
                   {quando(m.criadaEm)}
                   {m.minha && (m.lidaEm
                     ? <><CheckCheck className="size-3.5" aria-hidden="true" /> lida</>
@@ -171,7 +171,7 @@ function Thread({ conversa: c, aoMudar, voltar }: { conversa: Conversa; aoMudar:
               void enviar();
             }
           }}
-          className="min-h-12 flex-1 resize-none rounded-xl border border-linha px-3 py-2"
+          className="min-h-12 flex-1 resize-none rounded border border-linha px-3 py-2"
         />
         <Botao type="submit" disabled={enviando || !texto.trim()} className="min-h-12">
           <Send className="mr-2 inline size-4" aria-hidden="true" />

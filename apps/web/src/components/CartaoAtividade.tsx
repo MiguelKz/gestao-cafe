@@ -28,7 +28,7 @@ export function CartaoAtividade({ atividade: a, maquinas, podeExecutar, aoMudar,
   }
 
   return (
-    <li className="rounded-xl border border-linha bg-white p-4">
+    <li className="rounded border border-linha bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-semibold text-mata">{a.nome}</p>

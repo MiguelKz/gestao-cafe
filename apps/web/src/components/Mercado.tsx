@@ -20,10 +20,10 @@ export const valorDe = (ativo: Ativo, v: string | null) =>
 export function CartaoCotacao({ ativo, resumo: r }: { ativo: Ativo; resumo: Resumo }) {
   const sinal = Number(r.variacao ?? 0) > 0 ? '▲ +' : Number(r.variacao ?? 0) < 0 ? '▼ ' : '';
   return (
-    <div className="rounded-xl border border-linha border-t-4 border-t-terra bg-white p-4">
+    <div className="rounded border border-linha bg-white p-3">
       <p className="text-sm text-gray-600">{ATIVOS[ativo].nome}</p>
       {!r.atual ? (
-        <p className="text-xl font-semibold text-mata">sem dados</p>
+        <p className="text-lg font-semibold">sem dados</p>
       ) : (
         <>
           <p className="text-2xl font-semibold text-mata">{valorDe(ativo, r.atual.valor)}</p>
@@ -33,7 +33,7 @@ export function CartaoCotacao({ ativo, resumo: r }: { ativo: Ativo; resumo: Resu
           <p className="mt-1 text-xs text-gray-600">
             Data: {formatarData(r.atual.data)} · Fonte: {r.atual.fonte}{r.atual.manual && ' (lançado à mão)'}
           </p>
-          {r.desatualizada && <p className="mt-1 rounded bg-amber-100 p-1 text-xs text-amber-900">⚠ Desatualizada</p>}
+          {r.desatualizada && <p className="mt-1 text-xs font-semibold text-amber-800">Desatualizada</p>}
         </>
       )}
     </div>
@@ -52,7 +52,7 @@ export function HistoricoCotacao({ ativo, resumo: r, dias }: { ativo: Ativo; res
       <div className="h-56" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={dados} margin={{ left: 0, right: 8 }}>
-            <CartesianGrid stroke="#ece8df" vertical={false} />
+            <CartesianGrid stroke="#e3e6e4" vertical={false} />
             <XAxis dataKey="data" tick={eixo} minTickGap={32} />
             <YAxis tick={eixo} width={60} domain={['auto', 'auto']} tickFormatter={(v: number) => v.toLocaleString('pt-BR')} />
             <Tooltip formatter={(v) => valorDe(ativo, String(v))} />

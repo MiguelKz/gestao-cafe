@@ -1,9 +1,6 @@
 'use client';
 import { pode, type Acao } from '@cafe/shared';
-import {
-  Calculator, CalendarDays, CalendarRange, Clock, FileText, Grid2x2, HandCoins, History, House, KeyRound, ListChecks,
-  Map as MapIcon, MapPin, Menu, MessageCircle, Receipt, SlidersHorizontal, Tractor, TrendingUp, Users, Wallet, Wheat,
-} from 'lucide-react';
+import { Menu } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
 import { type ReactNode, useState } from 'react';
@@ -27,26 +24,26 @@ export default function LayoutPropriedade({ children }: { children: ReactNode })
 
   const base = `/propriedades/${id}`;
   const abas = [
-    { grupo: 'Fazenda', href: base, rotulo: 'Visão geral', icone: House, acao: 'ver_propriedade' },
-    { grupo: 'Fazenda', href: `${base}/mapa`, rotulo: 'Mapa', icone: MapIcon, acao: 'ver_propriedade' },
-    { grupo: 'Fazenda', href: `${base}/talhoes`, rotulo: 'Talhões', icone: Grid2x2, acao: 'ver_lavoura' },
-    { grupo: 'Fazenda', href: `${base}/safras`, rotulo: 'Safras', icone: CalendarRange, acao: 'ver_lavoura' },
-    { grupo: 'Fazenda', href: `${base}/producao`, rotulo: 'Produção', icone: Wheat, acao: 'ver_lavoura' },
-    { grupo: 'Operação', href: `${base}/minhas`, rotulo: 'Minhas atividades', icone: ListChecks, acao: 'campo' },
-    { grupo: 'Operação', href: `/mensagens?propriedade=${id}`, rotulo: 'Mensagens', icone: MessageCircle, acao: 'ver_propriedade' },
-    { grupo: 'Operação', href: `${base}/atividades`, rotulo: 'Calendário', icone: CalendarDays, acao: 'ver_operacao' },
-    { grupo: 'Operação', href: `${base}/funcionarios`, rotulo: 'Funcionários', icone: Users, acao: 'ver_operacao' },
-    { grupo: 'Operação', href: `${base}/horas`, rotulo: 'Horas', icone: Clock, acao: 'ver_operacao' },
-    { grupo: 'Operação', href: `${base}/maquinas`, rotulo: 'Máquinas', icone: Tractor, acao: 'ver_operacao' },
-    { grupo: 'Financeiro', href: `${base}/painel`, rotulo: 'Custo por saca', icone: Calculator, acao: 'ver_financeiro' },
-    { grupo: 'Financeiro', href: `${base}/despesas`, rotulo: 'Despesas', icone: Receipt, acao: 'ver_financeiro' },
-    { grupo: 'Financeiro', href: `${base}/vendas`, rotulo: 'Vendas', icone: HandCoins, acao: 'ver_financeiro' },
-    { grupo: 'Financeiro', href: `${base}/caixa`, rotulo: 'Caixa', icone: Wallet, acao: 'ver_financeiro' },
-    { grupo: 'Análise', href: `${base}/mercado`, rotulo: 'Café e dólar', icone: TrendingUp, acao: 'ver_lavoura' },
-    { grupo: 'Análise', href: `${base}/simuladores`, rotulo: 'Simuladores', icone: SlidersHorizontal, acao: 'ver_financeiro' },
-    { grupo: 'Análise', href: `${base}/relatorios`, rotulo: 'Relatórios', icone: FileText, acao: 'ver_lavoura' },
-    { grupo: 'Conta', href: `${base}/equipe`, rotulo: 'Acessos', icone: KeyRound, acao: 'gerir_equipe' },
-    { grupo: 'Conta', href: `${base}/historico`, rotulo: 'Histórico', icone: History, acao: 'ver_historico' },
+    { grupo: 'Fazenda', href: base, rotulo: 'Visão geral', acao: 'ver_propriedade' },
+    { grupo: 'Fazenda', href: `${base}/mapa`, rotulo: 'Mapa', acao: 'ver_propriedade' },
+    { grupo: 'Fazenda', href: `${base}/talhoes`, rotulo: 'Talhões', acao: 'ver_lavoura' },
+    { grupo: 'Fazenda', href: `${base}/safras`, rotulo: 'Safras', acao: 'ver_lavoura' },
+    { grupo: 'Fazenda', href: `${base}/producao`, rotulo: 'Produção', acao: 'ver_lavoura' },
+    { grupo: 'Operação', href: `${base}/minhas`, rotulo: 'Minhas atividades', acao: 'campo' },
+    { grupo: 'Operação', href: `/mensagens?propriedade=${id}`, rotulo: 'Mensagens', acao: 'ver_propriedade' },
+    { grupo: 'Operação', href: `${base}/atividades`, rotulo: 'Calendário', acao: 'ver_operacao' },
+    { grupo: 'Operação', href: `${base}/funcionarios`, rotulo: 'Funcionários', acao: 'ver_operacao' },
+    { grupo: 'Operação', href: `${base}/horas`, rotulo: 'Horas', acao: 'ver_operacao' },
+    { grupo: 'Operação', href: `${base}/maquinas`, rotulo: 'Máquinas', acao: 'ver_operacao' },
+    { grupo: 'Financeiro', href: `${base}/painel`, rotulo: 'Custo por saca', acao: 'ver_financeiro' },
+    { grupo: 'Financeiro', href: `${base}/despesas`, rotulo: 'Despesas', acao: 'ver_financeiro' },
+    { grupo: 'Financeiro', href: `${base}/vendas`, rotulo: 'Vendas', acao: 'ver_financeiro' },
+    { grupo: 'Financeiro', href: `${base}/caixa`, rotulo: 'Caixa', acao: 'ver_financeiro' },
+    { grupo: 'Análise', href: `${base}/mercado`, rotulo: 'Café e dólar', acao: 'ver_lavoura' },
+    { grupo: 'Análise', href: `${base}/simuladores`, rotulo: 'Simuladores', acao: 'ver_financeiro' },
+    { grupo: 'Análise', href: `${base}/relatorios`, rotulo: 'Relatórios', acao: 'ver_lavoura' },
+    { grupo: 'Conta', href: `${base}/equipe`, rotulo: 'Acessos', acao: 'gerir_equipe' },
+    { grupo: 'Conta', href: `${base}/historico`, rotulo: 'Histórico', acao: 'ver_historico' },
   ] as const;
   // "Minhas atividades" é a área de quem executa; o proprietário usa o calendário.
   const visiveis = abas.filter(
@@ -59,11 +56,11 @@ export default function LayoutPropriedade({ children }: { children: ReactNode })
 
   return (
     <ContextoPropriedade.Provider value={{ propriedade, recarregar, permitido, safraId, escolherSafra }}>
-      <div className="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+      <div className="lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-6">
         <div className="mb-4 lg:sticky lg:top-4 lg:mb-0">
           <button
             type="button"
-            className="flex min-h-12 w-full items-center gap-2 rounded-xl border border-linha bg-white px-4 font-semibold text-mata lg:hidden"
+            className="flex min-h-12 w-full items-center gap-2 rounded border border-gray-400 bg-white px-4 font-medium lg:hidden"
             aria-expanded={menuAberto}
             onClick={() => setMenuAberto(!menuAberto)}
           >
@@ -73,20 +70,19 @@ export default function LayoutPropriedade({ children }: { children: ReactNode })
           </button>
           <nav
             aria-label="Fazenda"
-            className={`${menuAberto ? 'mt-2 block' : 'hidden'} rounded-2xl border border-linha bg-white p-3 shadow-sm shadow-torra/5 lg:block lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto`}
+            className={`${menuAberto ? 'mt-2 block' : 'hidden'} rounded border border-linha bg-white py-2 lg:block lg:border-0 lg:border-r lg:bg-transparent lg:py-0 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto`}
           >
             {grupos.map((grupo) => (
               <div key={grupo} className="mb-3 last:mb-0">
-                <p className="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-terra">{grupo}</p>
-                {visiveis.filter((x) => x.grupo === grupo).map(({ href, rotulo, icone: Icone }) => (
+                <p className="px-3 pb-1 text-xs font-semibold text-gray-500">{grupo}</p>
+                {visiveis.filter((x) => x.grupo === grupo).map(({ href, rotulo }) => (
                   <Link
                     key={href}
                     href={href}
                     onClick={() => setMenuAberto(false)}
                     aria-current={ativa(href) ? 'page' : undefined}
-                    className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.95rem] hover:bg-broto aria-[current=page]:bg-mata aria-[current=page]:font-semibold aria-[current=page]:text-white lg:min-h-9"
+                    className="flex min-h-11 items-center border-l-[3px] border-transparent px-3 text-sm hover:bg-broto aria-[current=page]:border-mata aria-[current=page]:bg-broto aria-[current=page]:font-semibold lg:min-h-8"
                   >
-                    <Icone className="size-[1.15rem] shrink-0" aria-hidden="true" />
                     {rotulo}
                   </Link>
                 ))}
@@ -95,11 +91,9 @@ export default function LayoutPropriedade({ children }: { children: ReactNode })
           </nav>
         </div>
         <div className="min-w-0 space-y-5">
-          <div>
-            <h1 className="text-3xl font-bold text-mata">{propriedade.nome}</h1>
-            <p className="flex items-center gap-1 text-gray-600">
-              <MapPin className="size-4" aria-hidden="true" />{propriedade.municipio} – {propriedade.uf}
-            </p>
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h1 className="text-2xl font-bold">{propriedade.nome}</h1>
+            <p className="text-sm text-gray-600">{propriedade.municipio} – {propriedade.uf}</p>
           </div>
           {propriedade.arquivadaEm && <Aviso tom="info">Propriedade arquivada: somente consulta.</Aviso>}
           {children}

@@ -28,7 +28,7 @@ export function Grafico({ titulo, dados, series, formato, deitado = false }: {
       <div style={{ height: altura }} aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={dados} layout={deitado ? 'vertical' : 'horizontal'} barGap={2} margin={{ left: 0, right: 8 }}>
-            <CartesianGrid stroke="#ece8df" vertical={deitado} horizontal={!deitado} />
+            <CartesianGrid stroke="#e3e6e4" vertical={deitado} horizontal={!deitado} />
             {deitado ? (
               <>
                 <XAxis type="number" tickFormatter={curto} tick={eixoTexto} />
@@ -40,7 +40,7 @@ export function Grafico({ titulo, dados, series, formato, deitado = false }: {
                 <YAxis tickFormatter={curto} tick={eixoTexto} width={55} />
               </>
             )}
-            <Tooltip formatter={(v) => formato(Number(v))} cursor={{ fill: '#f6f3ec' }} />
+            <Tooltip formatter={(v) => formato(Number(v))} cursor={{ fill: '#eef1ef' }} />
             {series.length > 1 && <Legend formatter={(v) => <span style={{ color: '#1f2420' }}>{v}</span>} />}
             {series.map((s) => (
               <Bar key={s.chave} dataKey={s.chave} name={s.nome} fill={s.cor} maxBarSize={28} isAnimationActive={false}

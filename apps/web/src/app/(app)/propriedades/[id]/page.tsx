@@ -1,6 +1,5 @@
 'use client';
 import { type Acao, formatarData, formatarNumero, type IndicadoresSafra, pode } from '@cafe/shared';
-import { ArrowRight, CalendarPlus, CircleCheck, Map as MapIcon, Receipt, TriangleAlert, Wheat, Wrench } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { camposPropriedade } from '@/components/campos';
@@ -20,11 +19,11 @@ export default function VisaoGeral() {
 
   if (p.perfil === 'OPERADOR') {
     return (
-      <div className="space-y-3">
-        <Link className="block rounded-2xl bg-mata p-6 text-center text-xl font-semibold text-white shadow-lg" href={`/propriedades/${p.id}/minhas`}>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Link className="rounded bg-mata px-5 py-4 text-center text-lg font-medium text-white" href={`/propriedades/${p.id}/minhas`}>
           Ver minhas atividades
         </Link>
-        <Link className="block rounded-2xl border border-linha bg-white p-5 text-center text-lg font-semibold text-mata" href={`/mensagens?propriedade=${p.id}`}>
+        <Link className="rounded border border-gray-400 bg-white px-5 py-4 text-center text-lg font-medium" href={`/mensagens?propriedade=${p.id}`}>
           Falar com o proprietário
         </Link>
       </div>
@@ -57,7 +56,7 @@ export default function VisaoGeral() {
       {pode(p.perfil, p.permissoes, 'ver_financeiro') && <ResumoSafra id={p.id} />}
       {pode(p.perfil, p.permissoes, 'ver_operacao') && <ResumoOperacao id={p.id} />}
       <MercadoResumo id={p.id} />
-      <h2 className="text-xl font-bold text-mata">Sua fazenda</h2>
+      <h2 className="text-base font-semibold">Área e plantio</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Indicador rotulo="Área total" valor={`${formatarNumero(p.areaTotal)} ha`} />
         <Indicador rotulo="Área de café" valor={`${formatarNumero(p.areaCafe)} ha`} />
@@ -114,42 +113,34 @@ function ResumoOperacao({ id }: { id: string }) {
   const tudoEmDia = r.atrasadas === 0 && r.manutencoesVencidas.length === 0;
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <Cartao titulo="Precisa da sua atenção">
+      <Cartao titulo="Pendências">
         {tudoEmDia ? (
-          <p className="flex items-center gap-2 rounded-xl bg-broto p-3 text-mata">
-            <CircleCheck className="size-6 shrink-0" aria-hidden="true" /> Nada atrasado. Tudo em dia.
-          </p>
+          <p>Nada atrasado.</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="space-y-1">
             {r.atrasadas > 0 && (
-              <li className="flex items-center gap-3 rounded-xl bg-red-50 p-3 text-cereja">
-                <TriangleAlert className="size-6 shrink-0" aria-hidden="true" />
-                <strong>{r.atrasadas} {r.atrasadas === 1 ? 'serviço atrasado' : 'serviços atrasados'}</strong>
-              </li>
+              <li className="font-semibold text-cereja">{r.atrasadas} {r.atrasadas === 1 ? 'serviço atrasado' : 'serviços atrasados'}</li>
             )}
             {r.manutencoesVencidas.length > 0 && (
-              <li className="flex items-center gap-3 rounded-xl bg-amber-50 p-3 text-amber-900">
-                <Wrench className="size-6 shrink-0" aria-hidden="true" />
-                Manutenção vencida: {r.manutencoesVencidas.join(', ')}
-              </li>
+              <li className="text-amber-800">Manutenção vencida: {r.manutencoesVencidas.join(', ')}</li>
             )}
           </ul>
         )}
-        <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+        <dl className="mt-3 divide-y divide-linha border-t border-linha text-sm">
           {([['Serviços pendentes', r.pendentes], ['Funcionários', r.funcionarios], ['Máquinas', r.maquinas]] as const).map(([rotulo, valor]) => (
-            <div key={rotulo} className="rounded-xl bg-areia p-2">
-              <dd className="text-2xl font-bold text-mata">{valor}</dd>
-              <dt className="text-xs text-gray-600">{rotulo}</dt>
+            <div key={rotulo} className="flex justify-between py-1.5">
+              <dt className="text-gray-600">{rotulo}</dt>
+              <dd className="font-semibold">{valor}</dd>
             </div>
           ))}
         </dl>
       </Cartao>
-      <Cartao titulo="Próximas atividades" acoes={<Link className="text-sm font-semibold text-mata underline" href={`/propriedades/${id}/atividades`}>Abrir agenda</Link>}>
+      <Cartao titulo="Próximas atividades" acoes={<Link className="text-sm text-mata underline" href={`/propriedades/${id}/atividades`}>Abrir agenda</Link>}>
         {r.proximas.length === 0 ? <p className="text-gray-600">Nada programado.</p> : (
-          <ul className="divide-y divide-linha">
+          <ul className="divide-y divide-linha text-sm">
             {r.proximas.map((a) => (
-              <li key={a.id} className="flex items-center gap-3 py-2">
-                <span className="w-14 shrink-0 rounded-xl bg-broto py-1 text-center text-sm font-bold text-mata">{formatarData(a.data).slice(0, 5)}</span>
+              <li key={a.id} className="flex gap-3 py-2">
+                <span className="w-12 shrink-0 text-gray-600">{formatarData(a.data).slice(0, 5)}</span>
                 <span>{a.nome}{a.talhao && <span className="text-gray-500"> · {a.talhao.codigo}</span>}</span>
               </li>
             ))}
@@ -162,20 +153,19 @@ function ResumoOperacao({ id }: { id: string }) {
 
 function Atalhos({ id, permitido }: { id: string; permitido: (acao: Acao) => boolean }) {
   const itens = [
-    { acao: 'editar_financeiro', href: 'despesas', texto: 'Lançar gasto', icone: Receipt },
-    { acao: 'editar_lavoura', href: 'producao', texto: 'Registrar colheita', icone: Wheat },
-    { acao: 'editar_operacao', href: 'atividades', texto: 'Programar serviço', icone: CalendarPlus },
-    { acao: 'ver_propriedade', href: 'mapa', texto: 'Abrir mapa', icone: MapIcon },
+    { acao: 'editar_financeiro', href: 'despesas', texto: 'Lançar gasto' },
+    { acao: 'editar_lavoura', href: 'producao', texto: 'Registrar colheita' },
+    { acao: 'editar_operacao', href: 'atividades', texto: 'Programar serviço' },
+    { acao: 'ver_propriedade', href: 'mapa', texto: 'Abrir mapa' },
   ] as const;
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      {itens.filter((i) => permitido(i.acao)).map(({ href, texto, icone: Icone }) => (
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      {itens.filter((i) => permitido(i.acao)).map(({ href, texto }) => (
         <Link
           key={href}
           href={`/propriedades/${id}/${href}`}
-          className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-linha bg-white p-3 text-center font-semibold text-mata shadow-sm shadow-torra/5 transition hover:border-folha hover:bg-broto"
+          className="flex min-h-11 items-center justify-center rounded border border-gray-400 bg-white px-4 text-center text-sm font-medium hover:bg-broto"
         >
-          <Icone className="size-7" aria-hidden="true" />
           {texto}
         </Link>
       ))}
@@ -202,29 +192,23 @@ function NumerosDaSafra({ id, safra }: { id: string; safra: Safra }) {
     ['Resultado da safra', reais(r.resultado), r.resultadoDefinitivo ? 'definitivo' : r.resultado === null ? 'informe um preço no detalhe' : 'estimado'],
   ] as const;
   return (
-    <section className="overflow-hidden rounded-2xl bg-mata-escura text-white shadow-lg shadow-torra/10">
-      <div className="grid gap-6 p-5 sm:p-6 md:grid-cols-[1.1fr_2fr]">
-        <div>
-          <p className="text-sm text-green-100">Safra {safra.nome} · Custo por saca</p>
-          <p className="mt-1 font-titulo text-4xl font-bold text-ouro">{reais(custo)}</p>
-          <p className="text-sm text-green-100">
-            {custo === null ? 'Lance despesas e produção para calcular' : real ? (r.custoDefinitivo ? 'Valor definitivo' : 'Parcial: safra ainda aberta') : 'Estimado pelo orçamento e pela produção prevista'}
-          </p>
-          <Link href={`/propriedades/${id}/painel`} className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl bg-white px-4 font-semibold text-mata-escura hover:bg-broto">
-            Ver detalhes <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-        <dl className="grid content-center gap-3 sm:grid-cols-3">
-          {numeros.map(([rotulo, valor, nota]) => (
-            <div key={rotulo} className="rounded-xl bg-white/10 p-3">
-              <dt className="text-sm text-green-100">{rotulo}</dt>
-              <dd className="text-xl font-bold">{valor}</dd>
-              <dd className="text-xs text-green-100">{nota}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
+    <Cartao
+      titulo={`Safra ${safra.nome}`}
+      acoes={<Link href={`/propriedades/${id}/painel`} className="text-sm text-mata underline">Ver detalhes</Link>}
+    >
+      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          ['Custo por saca', reais(custo), custo === null ? 'lance despesas e produção' : real ? (r.custoDefinitivo ? 'definitivo' : 'parcial: safra aberta') : 'estimado pelo orçamento'] as const,
+          ...numeros,
+        ].map(([rotulo, valor, nota]) => (
+          <div key={rotulo}>
+            <dt className="text-sm text-gray-600">{rotulo}</dt>
+            <dd className="text-2xl font-semibold">{valor}</dd>
+            <dd className="text-xs text-gray-500">{nota}</dd>
+          </div>
+        ))}
+      </dl>
+    </Cartao>
   );
 }
 
