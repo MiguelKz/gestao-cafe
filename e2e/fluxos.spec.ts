@@ -75,7 +75,11 @@ test('do cadastro ao custo por saca, pelas telas', async ({ page }) => {
   await expect(page.getByText('Custo real por saca', { exact: true })).toBeVisible();
   await expect(page.getByText('R$ 150,00').first()).toBeVisible();
   await expect(page.getByText('R$ 6.000,00').first()).toBeVisible();
-});
+
+  // O botão consulta o dólar sem recarregar a página; sem internet, avisa em vez de falhar.
+  await page.getByRole('link', { name: 'Café e dólar' }).click();
+  await page.getByRole('button', { name: 'Atualizar dólar' }).click();
+  await expect(page.getByRole('status').filter({ hasText: /Consultado às|Não foi possível/ })).toBeVisible();});
 
 test('operador conclui um serviço sem internet e o registro sincroniza uma vez', async ({ browser }) => {
   const dono = await browser.newContext();

@@ -50,6 +50,37 @@ describe('cotações', () => {
     expect(r.cafe.atual).toBeNull();
   });
 
+  it('o botão consulta o dólar antes das 6 horas, mas não a cada clique', async () => {
+    let consultas = 0;
+    respostasDeFora.resposta = async () => {
+      consultas++;
+      return [bcb(diasAtras(1), '5.50'), ...(consultas > 1 ? [bcb(hoje(), '5.61')] : [])];
+    };
+    const c = await cenario();
+    const atualizar = async () => (await c.nav.post(`/api/propriedades/${c.p.id}/mercado/atualizar-dolar`).expect(200)).body;
+    await c.mercado();
+    // Logo depois de uma consulta, o clique não repete a chamada.
+    expect(await atualizar()).toMatchObject({ aviso: null, data: diasAtras(1) });
+    expect(consultas).toBe(1);
+
+    // Passado o minuto (bem antes das 6 horas), consulta de novo.
+    esquecerTentativas();
+    await db.cotacao.updateMany({ data: { obtidaEm: new Date(Date.now() - 120_000) } });
+    expect(await atualizar()).toMatchObject({ aviso: null, data: hoje() });
+    expect(consultas).toBe(2);
+    expect((await c.mercado()).dolar.atual.valor).toBe('5.61');
+
+    esquecerTentativas();
+    await db.cotacao.updateMany({ data: { obtidaEm: new Date(0) } });
+    respostasDeFora.resposta = async () => {
+      throw new Error('fora do ar');
+    };
+    expect((await atualizar()).aviso).toContain('Não foi possível consultar');
+    // Quem não participa da propriedade não dispara consultas.
+    const outro = await cenario();
+    await outro.nav.post(`/api/propriedades/${c.p.id}/mercado/atualizar-dolar`).expect(404);
+  });
+
   it('se a fonte falha, mostra o último valor marcado como velho; nunca inventa', async () => {
     const c = await cenario();
     await db.cotacao.create({ data: { escopo: 'global', ativo: 'DOLAR', data: new Date(diasAtras(20)), valor: 5, fonte: 'BCB', obtidaEm: new Date(0) } });

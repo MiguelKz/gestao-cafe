@@ -2,7 +2,7 @@
 import { ATIVOS, type Ativo, formatarData, PERIODOS } from '@cafe/shared';
 import { useState } from 'react';
 import { Formulario } from '@/components/Formulario';
-import { CartaoCotacao, HistoricoCotacao, type Panorama, valorDe } from '@/components/Mercado';
+import { AtualizarDolar, CartaoCotacao, HistoricoCotacao, type Panorama, valorDe } from '@/components/Mercado';
 import { usePropriedade } from '@/components/propriedade';
 import { Aviso, Botao, Carregando, Cartao, Indicador } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -27,6 +27,7 @@ export default function Mercado() {
       <Aviso tom="info">
         Cotação de referência não é preço de venda. O preço que você negociou fica em <strong>Vendas</strong>. Os valores são diários, não em tempo real.
       </Aviso>
+      <AtualizarDolar propriedadeId={propriedade.id} aoAtualizar={recarregar} />
       <div className="grid gap-3 sm:grid-cols-3">
         {series.map(([ativo, r]) => <CartaoCotacao key={ativo} ativo={ativo} resumo={r} />)}
       </div>

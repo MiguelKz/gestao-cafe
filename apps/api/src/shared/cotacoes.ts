@@ -60,14 +60,22 @@ const INTERVALO = 6 * 3_600_000;
 const tentativas = new Map<string, number>();
 export const esquecerTentativas = () => tentativas.clear();
 
+/** Intervalo mínimo quando alguém pede pelo botão. A consulta vale para todos, então não repete a cada clique. */
+const INTERVALO_PEDIDO = 60_000;
+
 /** Atualiza no máximo a cada 6 horas. Devolve avisos quando uma fonte falha. */
-export async function atualizarCotacoes(buscarJson: BuscarJson): Promise<string[]> {
+export const atualizarCotacoes = (buscarJson: BuscarJson) => consultar(buscarJson, [ptax, cafeContratado()], INTERVALO);
+
+/** Consulta o dólar agora, a pedido. */
+export const atualizarDolar = (buscarJson: BuscarJson) => consultar(buscarJson, [ptax], INTERVALO_PEDIDO);
+
+async function consultar(buscarJson: BuscarJson, fontes: (Fonte | null)[], intervalo: number): Promise<string[]> {
   const avisos: string[] = [];
-  for (const fonte of [ptax, cafeContratado()]) {
+  for (const fonte of fontes) {
     if (!fonte) continue;
     const ultima = await db.cotacao.findFirst({ where: { escopo: 'global', ativo: fonte.ativo }, orderBy: { obtidaEm: 'desc' } });
     const recente = Math.max(ultima?.obtidaEm.getTime() ?? 0, tentativas.get(fonte.ativo) ?? 0);
-    if (Date.now() - recente < INTERVALO) continue;
+    if (Date.now() - recente < intervalo) continue;
     tentativas.set(fonte.ativo, Date.now());
     try {
       const pontos = (await fonte.buscar(buscarJson)).filter(

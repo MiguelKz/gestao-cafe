@@ -1,8 +1,11 @@
 'use client';
 import { ATIVOS, type Ativo, formatarData, formatarNumero, type Ponto, PERIODOS, type resumirCotacao } from '@cafe/shared';
+import { useState } from 'react';
 import { Line, LineChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { api } from '@/lib/api';
 import { reais } from '@/lib/formatos';
 import { CORES } from './Grafico';
+import { Botao } from './ui';
 
 export type Resumo = Omit<ReturnType<typeof resumirCotacao>, 'historico'> & { historico: (Ponto & { id?: string })[] };
 export interface Panorama {
@@ -67,5 +70,39 @@ export function HistoricoCotacao({ ativo, resumo: r, dias }: { ativo: Ativo; res
         </ul>
       </details>
     </figure>
+  );
+}
+
+/** Consulta o dólar no Banco Central sem recarregar a página. */
+export function AtualizarDolar({ propriedadeId, aoAtualizar }: { propriedadeId: string; aoAtualizar: () => Promise<unknown> }) {
+  const [enviando, setEnviando] = useState(false);
+  const [mensagem, setMensagem] = useState('');
+
+  async function atualizar() {
+    setEnviando(true);
+    setMensagem('');
+    try {
+      const r = await api<{ aviso: string | null; data: string | null; consultadoEm: string | null }>(
+        `/propriedades/${propriedadeId}/mercado/atualizar-dolar`, 'POST');
+      await aoAtualizar();
+      if (r.aviso) setMensagem(r.aviso);
+      else if (r.data && r.consultadoEm) {
+        const hora = new Date(r.consultadoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        setMensagem(`Consultado às ${hora}. Último dólar publicado: ${formatarData(r.data)}.`);
+      }
+    } catch (erro) {
+      setMensagem((erro as Error).message);
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Botao tipo="secundario" onClick={atualizar} disabled={enviando}>
+        {enviando ? 'Atualizando…' : 'Atualizar dólar'}
+      </Botao>
+      <p role="status" className="text-sm text-gray-600">{mensagem}</p>
+    </div>
   );
 }

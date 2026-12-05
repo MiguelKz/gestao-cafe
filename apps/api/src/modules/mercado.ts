@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { exigirAcesso } from '../shared/acesso';
 import { auditar } from '../shared/auditoria';
 import { exigirLogin } from '../shared/auth';
-import { atualizarCotacoes, cafeAutomatico, type BuscarJson } from '../shared/cotacoes';
+import { atualizarCotacoes, atualizarDolar, cafeAutomatico, type BuscarJson } from '../shared/cotacoes';
 import { db } from '../shared/db';
 import { ErroApp } from '../shared/erros';
 import { acessoComEscrita, dia, encontrar, hojeNo } from '../shared/operacao';
@@ -62,6 +62,17 @@ export function rotasMercado(buscarJson: BuscarJson) {
       avisos,
       cafeAutomatico: cafeAutomatico(),
       consultadoEm: Object.fromEntries(consulta.map((c) => [c.ativo, c.obtidaEm])),
+    });
+  });
+
+  rotas.post('/propriedades/:id/mercado/atualizar-dolar', exigirLogin, async (req, res) => {
+    await exigirAcesso(req.usuarioId, String(req.params.id), 'ver_lavoura');
+    const avisos = await atualizarDolar(buscarJson);
+    const ultima = await db.cotacao.findFirst({ where: { escopo: 'global', ativo: 'DOLAR' }, orderBy: { data: 'desc' } });
+    res.json({
+      aviso: avisos[0] ?? null,
+      data: ultima ? dia(ultima.data) : null,
+      consultadoEm: ultima?.obtidaEm ?? null,
     });
   });
 

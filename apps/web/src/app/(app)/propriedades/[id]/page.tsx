@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { camposPropriedade } from '@/components/campos';
 import { Formulario } from '@/components/Formulario';
-import { CartaoCotacao, HistoricoCotacao, type Panorama } from '@/components/Mercado';
+import { AtualizarDolar, CartaoCotacao, HistoricoCotacao, type Panorama } from '@/components/Mercado';
 import { usePropriedade } from '@/components/propriedade';
 import { Aviso, Botao, Carregando, Cartao, Indicador } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -213,7 +213,7 @@ function NumerosDaSafra({ id, safra }: { id: string; safra: Safra }) {
 }
 
 function MercadoResumo({ id }: { id: string }) {
-  const { dados: m } = useDados<Panorama>(`/propriedades/${id}/mercado?dias=30`);
+  const { dados: m, recarregar } = useDados<Panorama>(`/propriedades/${id}/mercado?dias=30`);
   if (!m) return null;
   return (
     <Cartao titulo="Mercado" acoes={<Link className="text-cafe underline" href={`/propriedades/${id}/mercado`}>Ver histórico</Link>}>
@@ -221,6 +221,7 @@ function MercadoResumo({ id }: { id: string }) {
         <CartaoCotacao ativo="CAFE_FISICO" resumo={m.cafe} />
         <CartaoCotacao ativo="DOLAR" resumo={m.dolar} />
       </div>
+      <div className="mt-3"><AtualizarDolar propriedadeId={id} aoAtualizar={recarregar} /></div>
       {m.cafe.historico.length > 0 && <div className="mt-4"><HistoricoCotacao ativo="CAFE_FISICO" resumo={m.cafe} dias={30} /></div>}
     </Cartao>
   );
