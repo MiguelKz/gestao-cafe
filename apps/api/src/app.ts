@@ -11,6 +11,7 @@ import { rotasFotos } from './modules/fotos';
 import { rotasIndicadores } from './modules/indicadores';
 import { rotasLancamentos } from './modules/lancamentos';
 import { rotasMapa } from './modules/mapa';
+import { rotasMensagens } from './modules/mensagens';
 import { rotasMaoDeObra } from './modules/mao-de-obra';
 import { rotasMaquinas } from './modules/maquinas';
 import { rotasMercado } from './modules/mercado';
@@ -38,7 +39,7 @@ export function criarApp({ enviar, limiteAuth = 30, buscarJson = buscarJsonHttp 
   app.use(cookieParser());
   app.use('/api', protegerCsrf, rotasAuth(enviar, limiteAuth), rotasEquipe(enviar), rotasPropriedades(), rotasSafras(), rotasLancamentos(), rotasAnexos(), rotasIndicadores(),
     rotasMaoDeObra(), rotasMaquinas(), rotasAtividades(), rotasFotos(), rotasMapa(),
-    rotasMercado(buscarJson), rotasAnalise(), rotasRelatorios(), rotasNotificacoes(), rotasPrivacidade());
+    rotasMercado(buscarJson), rotasAnalise(), rotasRelatorios(), rotasNotificacoes(), rotasPrivacidade(), rotasMensagens());
   app.use(() => {
     throw naoEncontrado();
   });

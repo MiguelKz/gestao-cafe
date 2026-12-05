@@ -1,5 +1,5 @@
 'use client';
-import { Bell, LogOut, Sprout, UserRound } from 'lucide-react';
+import { Bell, LogOut, MessageCircle, Sprout, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -7,12 +7,14 @@ import { Marca } from '@/components/Marca';
 import { Botao, Carregando } from '@/components/ui';
 import { api } from '@/lib/api';
 import { limparPacote } from '@/lib/campo';
+import { useConversas } from '@/lib/mensagens';
 import type { Usuario } from '@/lib/tipos';
 import { useDados } from '@/lib/useDados';
 
 // O menu cresce a cada fase; só entra o que já funciona.
 const MENU = [
   { href: '/propriedades', rotulo: 'Propriedades', icone: Sprout },
+  { href: '/mensagens', rotulo: 'Mensagens', icone: MessageCircle },
   { href: '/notificacoes', rotulo: 'Avisos', icone: Bell },
   { href: '/perfil', rotulo: 'Minha conta', icone: UserRound },
 ];
@@ -41,6 +43,21 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
   const avisos = useDados<{ lida: boolean }[]>('/notificacoes');
   const novos = avisos.dados?.filter((a) => !a.lida).length ?? 0;
   const atualizarAvisos = avisos.recarregar;
+  const conversas = useConversas(15);
+  const atualizarConversas = conversas.recarregar;
+  useEffect(() => {
+    void atualizarConversas();
+    const ouvir = () => {
+      void atualizarConversas();
+      void atualizarAvisos();
+    };
+    window.addEventListener('mensagens-lidas', ouvir);
+    return () => window.removeEventListener('mensagens-lidas', ouvir);
+  }, [caminho, atualizarConversas, atualizarAvisos]);
+  // Os avisos também são conferidos quando chega mensagem.
+  useEffect(() => {
+    void atualizarAvisos();
+  }, [conversas.novas, atualizarAvisos]);
   // Confere de novo ao trocar de tela e quando algo é marcado como lido.
   useEffect(() => {
     void atualizarAvisos();
@@ -56,18 +73,21 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link href="/propriedades"><Marca /></Link>
           <nav aria-label="Principal" className="order-last w-full sm:order-none sm:w-auto">
-            <ul className="flex gap-1">
+            <ul className="grid grid-cols-4 gap-1 sm:flex">
               {MENU.map(({ href, rotulo, icone: Icone }) => (
                 <li key={href}>
                   <Link
                     href={href}
                     aria-current={caminho.startsWith(href) ? 'page' : undefined}
-                    className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-sm font-medium hover:bg-white/10 aria-[current=page]:bg-white/15 sm:gap-2 sm:px-3"
+                    className="relative flex min-h-12 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1 text-xs font-medium hover:bg-white/10 aria-[current=page]:bg-white/15 sm:min-h-11 sm:flex-row sm:gap-2 sm:px-3 sm:text-sm"
                   >
                     <Icone className="size-4" aria-hidden="true" />
                     {rotulo}
+                    {href === '/mensagens' && conversas.novas > 0 && (
+                      <span className="absolute right-2 top-0 rounded-full bg-ouro px-1.5 text-xs font-bold text-torra sm:static sm:px-2" aria-label={`${conversas.novas} mensagens novas`}>{conversas.novas}</span>
+                    )}
                     {href === '/notificacoes' && novos > 0 && (
-                      <span className="rounded-full bg-ouro px-2 text-xs font-bold text-torra" aria-label={`${novos} não lidos`}>{novos}</span>
+                      <span className="absolute right-2 top-0 rounded-full bg-ouro px-1.5 text-xs font-bold text-torra sm:static sm:px-2" aria-label={`${novos} não lidos`}>{novos}</span>
                     )}
                   </Link>
                 </li>

@@ -20,9 +20,14 @@ export default function VisaoGeral() {
 
   if (p.perfil === 'OPERADOR') {
     return (
-      <Link className="block rounded-2xl bg-mata p-6 text-center text-xl font-semibold text-white shadow-lg" href={`/propriedades/${p.id}/minhas`}>
-        Ver minhas atividades
-      </Link>
+      <div className="space-y-3">
+        <Link className="block rounded-2xl bg-mata p-6 text-center text-xl font-semibold text-white shadow-lg" href={`/propriedades/${p.id}/minhas`}>
+          Ver minhas atividades
+        </Link>
+        <Link className="block rounded-2xl border border-linha bg-white p-5 text-center text-lg font-semibold text-mata" href={`/mensagens?propriedade=${p.id}`}>
+          Falar com o proprietário
+        </Link>
+      </div>
     );
   }
 

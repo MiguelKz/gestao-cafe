@@ -144,3 +144,41 @@ test('a pessoa baixa os próprios dados e exclui a conta pela tela', async ({ pa
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByText('E-mail ou senha incorretos.')).toBeVisible();
 });
+
+test('o dono manda uma mensagem, o funcionário é avisado e responde', async ({ browser }) => {
+  const dono = await browser.newContext();
+  const a = await dono.newPage();
+  await criarConta(a, 'Dona Fazenda', `dona-${unico()}@exemplo.test`);
+  const p = await api(a, '/propriedades', 'POST', { nome: 'Sítio', nomeProprietario: 'Dona', municipio: 'X', uf: 'MG', areaTotal: '10', areaCafe: '5' });
+  const email = `peao-${unico()}@exemplo.test`;
+  await api(a, `/propriedades/${p.id}/convites`, 'POST', { email, perfil: 'OPERADOR' });
+
+  const celular = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const b = await celular.newPage();
+  await criarConta(b, 'Zé Tratorista', email);
+  const caixa = await (await fetch(`http://127.0.0.1:8035/api/v1/search?query=to:${email}+subject:Convite`)).json();
+  const convite = await (await fetch(`http://127.0.0.1:8035/api/v1/message/${caixa.messages[0].ID}`)).json();
+  await api(b, '/convites/aceitar', 'POST', { token: /token=([\w-]+)/.exec(convite.Text)![1] });
+
+  await a.goto('/mensagens');
+  await a.getByRole('button', { name: /Zé Tratorista/ }).click();
+  await a.getByLabel('Escreva a mensagem').fill('Roça o talhão 1 amanhã?');
+  await a.getByRole('button', { name: 'Enviar' }).click();
+  await expect(a.getByRole('log')).toContainText('Roça o talhão 1 amanhã?');
+
+  await b.goto('/propriedades');
+  await expect(b.getByLabel('1 mensagens novas')).toBeVisible();
+  await b.getByRole('link', { name: /Mensagens/ }).first().click();
+  await b.getByRole('button', { name: /Dona Fazenda/ }).click();
+  await expect(b.getByRole('log')).toContainText('Roça o talhão 1 amanhã?');
+  await b.getByLabel('Escreva a mensagem').fill('Pode deixar.');
+  await b.getByLabel('Escreva a mensagem').press('Enter');
+
+  // Sem recarregar: a resposta e a confirmação de leitura chegam sozinhas ao dono.
+  await expect(a.getByRole('log')).toContainText('Pode deixar.');
+  await expect(a.getByRole('log')).toContainText('lida');
+  await expect(b.getByLabel(/mensagens novas/)).toHaveCount(0);
+  expect(await b.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  await dono.close();
+  await celular.close();
+});

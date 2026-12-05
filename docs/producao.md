@@ -74,4 +74,6 @@ Isso não é conformidade completa. Antes de ter clientes, com um advogado:
 - O limite de tentativas e o resumo por e-mail supõem uma só instância da API.
 - Anexos não passam por antivírus.
 - Avisos por WhatsApp não foram feitos: exigem a API oficial, paga, com modelos aprovados.
+- Mensagens: o aviso no aparelho só aparece com o sistema aberto (não há notificação com ele fechado),
+  só há texto, e a tela precisa de internet.
 - O modo campo não foi testado num celular real.

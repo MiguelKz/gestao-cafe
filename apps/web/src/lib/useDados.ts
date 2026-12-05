@@ -10,7 +10,7 @@ export function useDados<T>(url: string) {
       const dados = await api<T>(url);
       setEstado({ url, dados });
     } catch (erro) {
-      setEstado({ url, erro: (erro as Error).message });
+      setEstado((e) => ({ url, dados: e.url === url ? e.dados : undefined, erro: (erro as Error).message }));
     }
   }, [url]);
 

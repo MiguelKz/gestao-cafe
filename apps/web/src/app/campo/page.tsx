@@ -99,6 +99,7 @@ export default function Campo() {
         {pacote && <p className="text-sm text-green-100">Dados baixados em {new Date(pacote.geradoEm).toLocaleString('pt-BR')}</p>}
         <div className="mt-2 flex gap-2">
           <Botao tipo="secundario" disabled={sincronizando} onClick={() => atualizar()}>{sincronizando ? 'Sincronizando…' : 'Sincronizar agora'}</Botao>
+          <Link href="/mensagens" className="inline-flex min-h-11 items-center px-2 text-base underline">Mensagens</Link>
           <Link href="/propriedades" className="inline-flex min-h-11 items-center px-2 text-base underline">Sistema completo</Link>
         </div>
       </header>

@@ -58,6 +58,12 @@ async function dadosDaConta(usuarioId: string) {
     select: { entidade: true, acao: true, criadaEm: true },
     orderBy: { criadaEm: 'asc' },
   });
+  // A própria conversa com o proprietário e o que a pessoa escreveu em outras.
+  const mensagens = await db.mensagem.findMany({
+    where: { OR: [{ integranteId: usuarioId }, { autorId: usuarioId }] },
+    select: { texto: true, criadaEm: true, autor: { select: { nome: true } }, propriedade: { select: { nome: true } } },
+    orderBy: { criadaEm: 'asc' },
+  });
   // Para o proprietário, o conteúdo completo das propriedades também.
   const propriedades = await db.propriedade.findMany({
     where: { membros: { some: { usuarioId, perfil: 'PROPRIETARIO' } } },
@@ -79,6 +85,7 @@ async function dadosDaConta(usuarioId: string) {
     equipes: membros.map((m) => ({ propriedade: m.propriedade.nome, perfil: m.perfil, permissoes: m.permissoes })),
     comoFuncionario,
     minhasAcoes: acoes,
+    mensagens,
     propriedades,
   };
 }
@@ -131,6 +138,7 @@ export function rotasPrivacidade() {
         });
         await tx.convite.deleteMany({ where: { email: usuario.email } });
         await tx.funcionario.updateMany({ where: { usuarioId: usuario.id }, data: { usuarioId: null } });
+        await tx.mensagem.deleteMany({ where: { integranteId: usuario.id } });
         await tx.membro.deleteMany({ where: { usuarioId: usuario.id } });
         await tx.sessao.deleteMany({ where: { usuarioId: usuario.id } });
         await tx.tokenSenha.deleteMany({ where: { usuarioId: usuario.id } });

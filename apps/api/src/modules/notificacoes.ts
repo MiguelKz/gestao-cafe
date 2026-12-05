@@ -9,6 +9,7 @@ import { exigirLogin } from '../shared/auth';
 import { db } from '../shared/db';
 import { dia, hojeNo, permitido, veValores, type Acesso } from '../shared/operacao';
 import { manutencaoVencida } from './maquinas';
+import { conversasDe } from './mensagens';
 import { panorama } from './mercado';
 
 export interface Aviso {
@@ -17,8 +18,9 @@ export interface Aviso {
   detalhe: string;
   data: string;
   urgente: boolean;
-  /** Caminho dentro da propriedade. */
+  /** Caminho dentro da propriedade; com `geral`, um caminho do sistema. */
   pagina: string;
+  geral?: boolean;
 }
 export type CanalDeAviso = (destinatario: { email: string; telefone: string | null }, avisos: Aviso[]) => Promise<void>;
 
@@ -119,6 +121,19 @@ export async function avisosDe(acesso: Acesso, usuarioId: string, antecedencia: 
     }
   }
 
+  const conversas = (await conversasDe(usuarioId)).filter((c) => c.propriedadeId === propriedadeId && c.naoLidas > 0);
+  for (const c of conversas) {
+    avisos.push({
+      chave: `mensagem:${c.ultima!.id}`,
+      titulo: `${c.naoLidas === 1 ? 'Nova mensagem' : `${c.naoLidas} mensagens novas`} de ${c.nome}`,
+      detalhe: c.ultima!.texto.slice(0, 80),
+      data: dia(c.ultima!.criadaEm),
+      urgente: false,
+      pagina: `/mensagens?propriedade=${propriedadeId}&com=${c.integranteId}`,
+      geral: true,
+    });
+  }
+
   return avisos;
 }
 
@@ -134,7 +149,7 @@ async function reunir(usuarioId: string) {
       (await avisosDe(m, usuarioId, usuario.antecedenciaDias)).map((a) => ({
         ...a,
         propriedade: m.propriedade.nome,
-        link: `/propriedades/${m.propriedadeId}${a.pagina}`,
+        link: a.geral ? a.pagina : `/propriedades/${m.propriedadeId}${a.pagina}`,
         lida: jaLidas.has(a.chave),
       })),
     ),

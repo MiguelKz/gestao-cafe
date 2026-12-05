@@ -2,7 +2,7 @@
 import { pode, type Acao } from '@cafe/shared';
 import {
   Calculator, CalendarDays, CalendarRange, Clock, FileText, Grid2x2, HandCoins, History, House, KeyRound, ListChecks,
-  Map as MapIcon, MapPin, Menu, Receipt, SlidersHorizontal, Tractor, TrendingUp, Users, Wallet, Wheat,
+  Map as MapIcon, MapPin, Menu, MessageCircle, Receipt, SlidersHorizontal, Tractor, TrendingUp, Users, Wallet, Wheat,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
@@ -33,6 +33,7 @@ export default function LayoutPropriedade({ children }: { children: ReactNode })
     { grupo: 'Fazenda', href: `${base}/safras`, rotulo: 'Safras', icone: CalendarRange, acao: 'ver_lavoura' },
     { grupo: 'Fazenda', href: `${base}/producao`, rotulo: 'Produção', icone: Wheat, acao: 'ver_lavoura' },
     { grupo: 'Operação', href: `${base}/minhas`, rotulo: 'Minhas atividades', icone: ListChecks, acao: 'campo' },
+    { grupo: 'Operação', href: `/mensagens?propriedade=${id}`, rotulo: 'Mensagens', icone: MessageCircle, acao: 'ver_propriedade' },
     { grupo: 'Operação', href: `${base}/atividades`, rotulo: 'Calendário', icone: CalendarDays, acao: 'ver_operacao' },
     { grupo: 'Operação', href: `${base}/funcionarios`, rotulo: 'Funcionários', icone: Users, acao: 'ver_operacao' },
     { grupo: 'Operação', href: `${base}/horas`, rotulo: 'Horas', icone: Clock, acao: 'ver_operacao' },

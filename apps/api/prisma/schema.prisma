@@ -44,6 +44,7 @@ model Usuario {
   ultimoResumoEm    DateTime?     @db.Date
   excluidoEm        DateTime?
   tokensEmail       TokenEmail[]
+  mensagensEscritas Mensagem[]
 }
 
 model Sessao {
@@ -97,6 +98,7 @@ model Propriedade {
   maquinas         Maquina[]
   atividades       Atividade[]
   areas            AreaMapa[]
+  mensagens        Mensagem[]
 }
 
 model Membro {
@@ -579,4 +581,19 @@ model TokenEmail {
   tokenHash String    @unique
   expiraEm  DateTime
   usadoEm   DateTime?
+}
+
+/// Conversa particular entre os proprietários e um integrante (integranteId) da propriedade.
+model Mensagem {
+  id            String      @id @default(uuid())
+  propriedadeId String
+  propriedade   Propriedade @relation(fields: [propriedadeId], references: [id], onDelete: Cascade)
+  integranteId  String
+  autorId       String
+  autor         Usuario     @relation(fields: [autorId], references: [id])
+  texto         String
+  criadaEm      DateTime    @default(now())
+  lidaEm        DateTime?
+
+  @@index([propriedadeId, integranteId, criadaEm])
 }

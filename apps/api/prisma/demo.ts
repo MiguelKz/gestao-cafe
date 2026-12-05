@@ -279,5 +279,18 @@ await desenhar('PERIMETRO', 'Perímetro da fazenda', retangulo(-80, -420, 900, 8
 await desenhar('RESERVA', 'Reserva', retangulo(600, -400, 200, 760));
 await desenhar('CARREADOR', 'Carreador central', { type: 'LineString', coordinates: [ponto(-60, -10), ponto(590, -10)] });
 
+const dono = usuarios.find((u) => u.perfil === 'PROPRIETARIO')!;
+for (const [autorId, texto, minutos] of [
+  [dono.id, 'João, consegue terminar a adubação do T02 esta semana?', 90],
+  [operador.id, 'Consigo sim. O trator está precisando de revisão.', 60],
+] as const) {
+  await db.mensagem.create({
+    data: {
+      propriedadeId: propriedade.id, integranteId: operador.id, autorId, texto,
+      criadaEm: new Date(Date.now() - minutos * 60_000),
+    },
+  });
+}
+
 console.log(`Demonstração criada. Contas: ${contas.map((c) => c.email).join(', ')}. Senha: valor de DEMO_SENHA no .env.`);
 await db.$disconnect();
