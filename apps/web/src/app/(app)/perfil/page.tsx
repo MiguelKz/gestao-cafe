@@ -30,6 +30,9 @@ export default function Perfil() {
       </Cartao>
       {!usuario.demonstracao && (
         <Cartao titulo="Trocar senha">
+          <p className="mb-3 text-sm text-gray-600">
+            Entrou com o Google e ainda não tem senha? Saia e use <strong>Esqueci a senha</strong> para criar uma.
+          </p>
           <Formulario
             limpar
             rotulo="Trocar senha"

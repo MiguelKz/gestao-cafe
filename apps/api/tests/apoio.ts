@@ -6,6 +6,11 @@ import type { AvisoPush } from '../src/shared/push';
 export const caixaDeSaida: Mensagem[] = [];
 export const pushes: (AvisoPush & { endpoint: string })[] = [];
 export const respostasDePush = new Map<string, number>();
+export const google = {
+  documento: async (_pedido: { codigo: string; verificador: string }): Promise<string> => {
+    throw new Error('sem Google nos testes');
+  },
+};
 export const respostasDeFora = {
   resposta: async (_url: string): Promise<unknown> => {
     throw new Error('sem rede nos testes');
@@ -16,6 +21,7 @@ export const app = criarApp({
     caixaDeSaida.push(m);
   },
   limiteAuth: 10_000,
+  trocarCodigo: async (pedido) => google.documento(pedido),
   enviarPush: async (inscricao, aviso) => {
     pushes.push({ endpoint: inscricao.endpoint, ...aviso });
     const erro = respostasDePush.get(inscricao.endpoint);

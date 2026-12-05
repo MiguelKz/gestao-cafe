@@ -30,6 +30,8 @@ model Usuario {
   nome              String
   email             String        @unique
   senhaHash         String
+  /// Identificador da conta Google vinculada ("sub"). O e-mail pode mudar de dono; este não.
+  googleId          String?       @unique
   telefone          String?
   demonstracao      Boolean       @default(false)
   criadoEm          DateTime      @default(now())

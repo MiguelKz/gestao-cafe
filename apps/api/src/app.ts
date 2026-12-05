@@ -8,6 +8,7 @@ import { rotasAtividades } from './modules/atividades';
 import { rotasAuth } from './modules/auth';
 import { rotasEquipe } from './modules/equipe';
 import { rotasFotos } from './modules/fotos';
+import { rotasGoogle } from './modules/google';
 import { rotasIndicadores } from './modules/indicadores';
 import { rotasLancamentos } from './modules/lancamentos';
 import { rotasMapa } from './modules/mapa';
@@ -26,9 +27,10 @@ import { db } from './shared/db';
 import { buscarJsonHttp, type BuscarJson } from './shared/cotacoes';
 import type { Enviar } from './shared/email';
 import { enviarPushReal, type EnviarPush } from './shared/push';
+import { trocarCodigoNoGoogle, type TrocarCodigo } from './shared/google';
 import { ErroApp, naoEncontrado, tratarErros } from './shared/erros';
 
-export function criarApp({ enviar, limiteAuth = 30, buscarJson = buscarJsonHttp, enviarPush = enviarPushReal }: { enviar: Enviar; limiteAuth?: number; buscarJson?: BuscarJson; enviarPush?: EnviarPush }) {
+export function criarApp({ enviar, limiteAuth = 30, buscarJson = buscarJsonHttp, enviarPush = enviarPushReal, trocarCodigo = trocarCodigoNoGoogle }: { enviar: Enviar; limiteAuth?: number; buscarJson?: BuscarJson; enviarPush?: EnviarPush; trocarCodigo?: TrocarCodigo }) {
   const app = express();
   app.set('trust proxy', ['loopback', 'uniquelocal']);
   app.use(helmet());
@@ -59,7 +61,7 @@ export function criarApp({ enviar, limiteAuth = 30, buscarJson = buscarJsonHttp,
     },
   }));
   app.use(cookieParser());
-  app.use('/api', protegerCsrf, rotasAuth(enviar, limiteAuth), rotasEquipe(enviar), rotasPropriedades(), rotasSafras(), rotasLancamentos(), rotasAnexos(), rotasIndicadores(),
+  app.use('/api', protegerCsrf, rotasAuth(enviar, limiteAuth), rotasGoogle(trocarCodigo, limiteAuth), rotasEquipe(enviar), rotasPropriedades(), rotasSafras(), rotasLancamentos(), rotasAnexos(), rotasIndicadores(),
     rotasMaoDeObra(), rotasMaquinas(), rotasAtividades(), rotasFotos(), rotasMapa(),
     rotasMercado(buscarJson), rotasAnalise(), rotasRelatorios(), rotasNotificacoes(), rotasPrivacidade(), rotasMensagens(enviarPush), rotasPush());
   app.use(() => {

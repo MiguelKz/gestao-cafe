@@ -22,6 +22,11 @@ export const config = {
   exigirEmailConfirmado: (process.env.EXIGIR_EMAIL_CONFIRMADO ?? (process.env.NODE_ENV === 'production' ? 'sim' : 'nao')) === 'sim',
   /** Espaço total para anexos e fotos de cada proprietário. */
   cotaArquivos: (Number(process.env.COTA_ARQUIVOS_MB) || 2048) * 1024 * 1024,
+  /** "Entrar com Google" só aparece com as duas variáveis definidas. */
+  google:
+    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET }
+      : null,
   s3: process.env.S3_BUCKET
     ? {
         endpoint: obrigatoria('S3_ENDPOINT'),

@@ -148,7 +148,7 @@ export function rotasPrivacidade() {
         await tx.usuario.update({
           where: { id: usuario.id },
           data: {
-            nome: 'Conta excluída', email: `excluida-${usuario.id}@removido.invalid`, telefone: null, senhaHash,
+            nome: 'Conta excluída', email: `excluida-${usuario.id}@removido.invalid`, telefone: null, senhaHash, googleId: null,
             avisosPorEmail: false, excluidoEm: new Date(),
           },
         });

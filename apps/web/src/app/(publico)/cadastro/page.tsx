@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
+import { EntrarComGoogle } from '@/components/EntrarComGoogle';
 import { Formulario } from '@/components/Formulario';
 import { api } from '@/lib/api';
 import { destinoSeguro } from '@/lib/destino';
@@ -37,6 +38,7 @@ function Cadastro() {
           else rota.replace(destinoSeguro(voltar));
         }}
       />
+      <EntrarComGoogle voltar={voltar} />
       <Link className="text-sm text-cafe underline" href={entrar}>Já tenho conta</Link>
     </div>
   );
