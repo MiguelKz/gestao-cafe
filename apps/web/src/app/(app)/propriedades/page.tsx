@@ -1,10 +1,12 @@
 'use client';
 import { formatarNumero } from '@cafe/shared';
+import { MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { camposPropriedade } from '@/components/campos';
 import { Formulario } from '@/components/Formulario';
+import { Paisagem } from '@/components/Marca';
 import { Botao, Carregando, Cartao, Vazio } from '@/components/ui';
 import { api } from '@/lib/api';
 import { NOMES, type Propriedade } from '@/lib/tipos';
@@ -19,7 +21,10 @@ export default function Propriedades() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold text-mata">{arquivadas ? 'Propriedades arquivadas' : 'Propriedades'}</h1>
+        <div>
+          <h1 className="text-3xl font-bold text-mata">{arquivadas ? 'Propriedades arquivadas' : 'Propriedades'}</h1>
+          <p className="text-gray-600">Escolha a fazenda para ver custos, serviços e produção.</p>
+        </div>
         <div className="flex flex-wrap gap-2">
           <Botao tipo="secundario" onClick={() => setArquivadas(!arquivadas)}>
             {arquivadas ? 'Ver ativas' : 'Ver arquivadas'}
@@ -46,15 +51,18 @@ export default function Propriedades() {
           {arquivadas ? 'Nenhuma propriedade arquivada.' : 'Você ainda não tem propriedades. Toque em “Nova propriedade” para começar.'}
         </Vazio>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {dados.map((p) => (
             <li key={p.id}>
-              <Link href={`/propriedades/${p.id}`} className="block rounded-xl border border-linha bg-white p-4 shadow-sm hover:border-folha">
-                <p className="text-lg font-semibold text-mata">{p.nome}</p>
-                <p className="text-sm text-gray-600">{p.municipio} – {p.uf}</p>
-                <p className="mt-2 text-sm">
-                  {p.areaCafe && `${formatarNumero(p.areaCafe)} ha de café · `}{NOMES.perfil[p.perfil]}
-                </p>
+              <Link href={`/propriedades/${p.id}`} className="block overflow-hidden rounded-2xl border border-linha bg-white shadow-sm shadow-torra/5 transition hover:-translate-y-0.5 hover:border-folha hover:shadow-lg">
+                <Paisagem className="h-28 w-full" />
+                <span className="block p-4">
+                  <span className="block font-titulo text-xl font-bold text-mata">{p.nome}</span>
+                  <span className="flex items-center gap-1 text-sm text-gray-600"><MapPin className="size-4" aria-hidden="true" />{p.municipio} – {p.uf}</span>
+                  <span className="mt-3 inline-block rounded-full bg-broto px-3 py-1 text-sm font-medium text-mata">
+                    {p.areaCafe && `${formatarNumero(p.areaCafe)} ha de café · `}{NOMES.perfil[p.perfil]}
+                  </span>
+                </span>
               </Link>
             </li>
           ))}

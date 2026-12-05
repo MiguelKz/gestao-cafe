@@ -14,8 +14,10 @@ beforeEach(async () => {
   };
 });
 
-const hoje = () => new Date().toISOString().slice(0, 10);
-const diasAtras = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+// Datas no fuso da propriedade: à noite, o dia em UTC já é o seguinte.
+const noBrasil = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(d);
+const hoje = () => noBrasil(new Date());
+const diasAtras = (n: number) => noBrasil(new Date(Date.now() - n * 86_400_000));
 const bcb = (data: string, valor: string) => ({ data: data.split('-').reverse().join('/'), valor });
 
 async function cenario() {

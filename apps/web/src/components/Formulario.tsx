@@ -77,7 +77,7 @@ export function Formulario({
     }
   }
 
-  const classe = 'mt-1 w-full rounded-lg border bg-white px-3 py-2 min-h-11';
+  const classe = 'mt-1 w-full rounded-xl border bg-white px-3 py-2 min-h-11';
 
   return (
     <form onSubmit={aoEnviar} noValidate className="space-y-4">

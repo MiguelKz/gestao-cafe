@@ -1,7 +1,9 @@
 'use client';
+import { Bell, LogOut, Sprout, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
+import { Marca } from '@/components/Marca';
 import { Botao, Carregando } from '@/components/ui';
 import { api } from '@/lib/api';
 import { limparPacote } from '@/lib/campo';
@@ -10,9 +12,9 @@ import { useDados } from '@/lib/useDados';
 
 // O menu cresce a cada fase; só entra o que já funciona.
 const MENU = [
-  { href: '/propriedades', rotulo: 'Propriedades' },
-  { href: '/notificacoes', rotulo: 'Avisos' },
-  { href: '/perfil', rotulo: 'Minha conta' },
+  { href: '/propriedades', rotulo: 'Propriedades', icone: Sprout },
+  { href: '/notificacoes', rotulo: 'Avisos', icone: Bell },
+  { href: '/perfil', rotulo: 'Minha conta', icone: UserRound },
 ];
 
 function ConfirmeEmail({ email, aoConferir }: { email: string; aoConferir: () => Promise<void> }) {
@@ -49,51 +51,54 @@ export default function Aplicacao({ children }: { children: ReactNode }) {
   if (!usuario) return <div className="p-4"><Carregando erro={erro} tentar={recarregar} /></div>;
 
   return (
-    <div className="min-h-screen md:flex">
-      <nav className="bg-mata-escura p-3 text-white md:min-h-screen md:w-56 md:shrink-0 md:p-4">
-        <p className="mb-2 text-lg font-bold md:mb-6">Gestão do Café</p>
-        <ul className="flex gap-1 md:flex-col">
-          {MENU.map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={caminho.startsWith(item.href) ? 'page' : undefined}
-                className="block rounded-lg px-3 py-2 hover:bg-mata aria-[current=page]:bg-folha"
-              >
-                {item.rotulo}
-                {item.href === '/notificacoes' && novos > 0 && (
-                  <span className="ml-2 rounded-full bg-amber-300 px-2 text-xs font-bold text-amber-950" aria-label={`${novos} não lidos`}>{novos}</span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-2 flex items-center justify-between gap-2 md:mt-8 md:block">
-          <p className="truncate text-sm text-green-100">{usuario.nome}</p>
-          <Botao
-            tipo="secundario"
-            className="md:mt-2"
-            onClick={async () => {
-              await api('/auth/sair', 'POST');
-              await limparPacote().catch(() => {});
-              rota.replace('/entrar');
-            }}
-          >
-            Sair
-          </Botao>
+    <div className="min-h-screen">
+      <header className="bg-mata-escura text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+          <Link href="/propriedades"><Marca /></Link>
+          <nav aria-label="Principal" className="order-last w-full sm:order-none sm:w-auto">
+            <ul className="flex gap-1">
+              {MENU.map(({ href, rotulo, icone: Icone }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={caminho.startsWith(href) ? 'page' : undefined}
+                    className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-sm font-medium hover:bg-white/10 aria-[current=page]:bg-white/15 sm:gap-2 sm:px-3"
+                  >
+                    <Icone className="size-4" aria-hidden="true" />
+                    {rotulo}
+                    {href === '/notificacoes' && novos > 0 && (
+                      <span className="rounded-full bg-ouro px-2 text-xs font-bold text-torra" aria-label={`${novos} não lidos`}>{novos}</span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="ml-auto flex items-center gap-3">
+            <span className="hidden text-sm text-green-100 md:block">{usuario.nome}</span>
+            <button
+              type="button"
+              className="flex min-h-11 items-center gap-2 rounded-xl border border-white/30 px-3 text-sm font-medium hover:bg-white/10"
+              onClick={async () => {
+                await api('/auth/sair', 'POST');
+                await limparPacote().catch(() => {});
+                rota.replace('/entrar');
+              }}
+            >
+              <LogOut className="size-4" aria-hidden="true" /> Sair
+            </button>
+          </div>
         </div>
-      </nav>
-      <div className="min-w-0 flex-1">
-        {usuario.demonstracao && (
-          <p className="bg-amber-300 px-4 py-2 text-center font-bold text-amber-950">
-            DEMONSTRAÇÃO — todos os dados são fictícios
-          </p>
-        )}
-        <main className="mx-auto max-w-5xl space-y-4 p-4 md:p-6">
-          {/* Sem confirmar, só a própria conta fica acessível. */}
-          {usuario.precisaConfirmarEmail && caminho !== '/perfil' ? <ConfirmeEmail email={usuario.email} aoConferir={recarregar} /> : children}
-        </main>
-      </div>
+      </header>
+      {usuario.demonstracao && (
+        <p className="bg-ouro px-4 py-1.5 text-center text-sm font-bold text-torra">
+          DEMONSTRAÇÃO — todos os dados são fictícios
+        </p>
+      )}
+      <main className="mx-auto max-w-7xl space-y-5 p-4 md:p-6">
+        {/* Sem confirmar, só a própria conta fica acessível. */}
+        {usuario.precisaConfirmarEmail && caminho !== '/perfil' ? <ConfirmeEmail email={usuario.email} aoConferir={recarregar} /> : children}
+      </main>
     </div>
   );
 }

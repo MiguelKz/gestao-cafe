@@ -2,19 +2,39 @@
 
 @theme {
   --color-mata: #1d4a33;
-  --color-mata-escura: #143424;
+  --color-mata-escura: #12301f;
   --color-folha: #4c8c3f;
+  --color-broto: #e8f1e2;
   --color-terra: #8a5a3b;
-  --color-areia: #f6f3ec;
-  --color-linha: #ddd6c8;
+  --color-torra: #4a2e1f;
+  --color-cereja: #a8322d;
+  --color-ouro: #e9b949;
+  --color-areia: #f7f3ea;
+  --color-linha: #e6ded0;
+  --font-titulo: Georgia, "Times New Roman", serif;
 }
 
 body {
   background: var(--color-areia);
-  color: #1f2420;
+  color: #22261f;
+}
+
+h1,
+h2 {
+  font-family: var(--font-titulo);
 }
 
 :focus-visible {
   outline: 3px solid var(--color-folha);
   outline-offset: 2px;
+}
+
+input:not([type="checkbox"], [type="file"]),
+select,
+textarea {
+  background-color: #fff;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--color-mata);
 }
